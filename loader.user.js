@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.0.3
+// @version      8.0.4
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
 // @match        https://cdk.linux.do/*
@@ -25,18 +25,25 @@
   // ---- CDK 域：只做数据桥接（同源 fetch 绕 Cloudflare），不注入本体 ----
   if (location.hostname === 'cdk.linux.do') {
     var bridge = function () {
-      Promise.all([
-        fetch('https://cdk.linux.do/api/v1/oauth/user-info', { credentials: 'include' })
-          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-        fetch('https://cdk.linux.do/api/v1/projects/received?current=1&size=20&search=', { credentials: 'include' })
-          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      ]).then(function (res) {
-        var user = res[0] && res[0].data;
-        if (!user) return;
-        var cache = { user: user, received: (res[1] && res[1].data) || null, ts: Date.now() };
-        try { GM_setValue('ldplus-cdk-cache', cache); } catch (e) {}
-        try { (unsafeWindow.parent || window.parent).postMessage({ type: 'ldplus-cdk-data', payload: cache }, 'https://linux.do'); } catch (e) {}
-      });
+      fetch('https://cdk.linux.do/api/v1/oauth/user-info', { credentials: 'include' })
+        .then(function (r) {
+          if (r.status === 401 || r.status === 403) return { error: 'auth' };
+          return r.ok ? r.json() : { error: 'network' };
+        })
+        .catch(function () { return { error: 'network' }; })
+        .then(function (res) {
+          var payload;
+          if (res && res.error) {
+            payload = { error: res.error, ts: Date.now() };
+          } else if (res && res.data) {
+            // 只缓存面板需要的分数，不存领取记录等全量数据
+            payload = { user: { score: res.data.score }, ts: Date.now() };
+            try { GM_setValue('ldplus-cdk-cache', payload); } catch (e) {}
+          } else {
+            payload = { error: 'network', ts: Date.now() };
+          }
+          try { (unsafeWindow.parent || window.parent).postMessage({ type: 'ldplus-cdk-data', payload: payload }, 'https://linux.do'); } catch (e) {}
+        });
     };
     bridge();
     window.addEventListener('message', function (e) {
@@ -147,10 +154,13 @@
       } catch (e) { resolve(null); }
     });
   }
-  function jsonData(r) {
-    if (!r || r.status !== 200) return null;
-    try { var j = JSON.parse(r.responseText); return j && j.data !== undefined ? j.data : j; }
-    catch (e) { return null; }
+  // 区分登录失效（401/403）与网络错误，面板据此显示「未登录」/「未连接」
+  function jsonResult(r) {
+    if (!r) return { error: 'network' };
+    if (r.status === 401 || r.status === 403) return { error: 'auth' };
+    if (r.status !== 200) return { error: 'network' };
+    try { var j = JSON.parse(r.responseText); return { data: j && j.data !== undefined ? j.data : j }; }
+    catch (e) { return { error: 'network' }; }
   }
   var creditHeaders = {
     Accept: 'application/json',
@@ -210,47 +220,71 @@
       cdkWaiters.splice(0).forEach(function (fn) { fn(e.data.payload); });
     }
   });
+  var cdkFrame = null; // 常驻单例 iframe，重复请求复用，不再每次新建
   function fetchCdk() {
     return new Promise(function (resolve) {
       var cachedCdk = null;
       try { cachedCdk = GM_getValue('ldplus-cdk-cache', null); } catch (e) {}
       var done = false;
-      var finish = function (v) { if (!done) { done = true; resolve(v || cachedCdk); } };
+      var finish = function (v) {
+        if (done) return;
+        done = true;
+        if (v && v.error === 'auth') { resolve({ error: 'auth' }); return; } // 明确未登录不拿旧缓存冒充
+        if (v && v.user) { resolve({ user: { score: v.user.score } }); return; }
+        // 网络失败：旧缓存 30 分钟内可用，超期不再冒充新鲜数据
+        if (cachedCdk && cachedCdk.user && Date.now() - (cachedCdk.ts || 0) < 30 * 60 * 1000) {
+          resolve({ user: { score: cachedCdk.user.score } });
+        } else resolve({ error: 'network' });
+      };
       cdkWaiters.push(finish);
-      // 隐藏 iframe 触发桥接拿新鲜数据；失败则用 GM 缓存
       try {
-        var f = document.createElement('iframe');
-        f.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
-        f.src = 'https://cdk.linux.do/';
-        f.onload = function () {
-          try { f.contentWindow.postMessage({ type: 'ldplus-cdk-request' }, 'https://cdk.linux.do'); } catch (e) {}
-        };
-        (document.body || document.documentElement).appendChild(f);
-        setTimeout(function () { f.remove(); }, 20000);
+        if (!cdkFrame || !cdkFrame.isConnected) {
+          cdkFrame = document.createElement('iframe');
+          cdkFrame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+          cdkFrame.src = 'https://cdk.linux.do/';
+          cdkFrame.onload = function () {
+            try { cdkFrame.contentWindow.postMessage({ type: 'ldplus-cdk-request' }, 'https://cdk.linux.do'); } catch (e) {}
+          };
+          (document.body || document.documentElement).appendChild(cdkFrame);
+        } else {
+          cdkFrame.contentWindow.postMessage({ type: 'ldplus-cdk-request' }, 'https://cdk.linux.do');
+        }
       } catch (e) {}
       setTimeout(function () { finish(null); }, 12000);
     });
   }
 
   var fetching = null;
-  function fetchAll() {
+  var lastPayload = null; // 5 分钟 TTL：开面板用缓存，手动刷新 force 绕过
+  function fetchAll(force) {
     if (fetching) return fetching;
+    if (!force && lastPayload && Date.now() - lastPayload.ts < 5 * 60 * 1000) {
+      return Promise.resolve(lastPayload);
+    }
     fetching = Promise.all([
-      gmGet('https://credit.linux.do/api/v1/oauth/user-info', creditHeaders).then(jsonData),
-      gmGet('https://credit.linux.do/api/v1/dashboard/stats/daily?days=14', creditHeaders).then(jsonData),
+      gmGet('https://credit.linux.do/api/v1/oauth/user-info', creditHeaders).then(jsonResult),
+      gmGet('https://credit.linux.do/api/v1/dashboard/stats/daily?days=14', creditHeaders).then(jsonResult),
       gmGet('https://connect.linux.do/', { Accept: 'text/html' })
         .then(function (r) { return r && r.status === 200 ? parseConnect(r.responseText) : null; }),
       fetchCdk()
     ]).then(function (res) {
       fetching = null;
-      return { ldc: res[0], ldcDaily: res[1], connect: res[2], cdk: res[3], ts: Date.now() };
+      // 瘦身：只回传/缓存面板需要的字段
+      var ldc = res[0].error ? { error: res[0].error }
+        : { available_balance: res[0].data && res[0].data.available_balance };
+      var daily = Array.isArray(res[1].data) ? res[1].data.map(function (d) {
+        return { date: d.date || d.day || d.created_at, income: d.income ?? d.total_receive ?? d.receive,
+          expense: d.expense ?? d.total_payment ?? d.payment, balance: d.balance ?? d.available_balance };
+      }) : null;
+      lastPayload = { ldc: ldc, ldcDaily: daily, connect: res[2], cdk: res[3], ts: Date.now() };
+      return lastPayload;
     });
     return fetching;
   }
 
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'ldplus-request-data') return; // 沙箱 window 与页面 window 非同一对象，只能校验 origin
-    fetchAll().then(function (payload) {
+    fetchAll(!!e.data.force).then(function (payload) {
       try { localStorage.setItem('ldplus-data-cache', JSON.stringify(payload)); } catch (err) {}
       (unsafeWindow || window).postMessage({ type: 'ldplus-data', payload: payload }, location.origin);
     });

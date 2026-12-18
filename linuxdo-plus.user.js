@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.9
+// @version      7.0.10
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -358,9 +358,9 @@ const setupHeader = () => {
       if (!panel.hidden) render();
     }
   });
-  const requestExt = () => {
+  const requestExt = (force) => {
     extAsked = Date.now();
-    window.postMessage({ type: 'ldplus-request-data' }, location.origin);
+    window.postMessage({ type: 'ldplus-request-data', force: !!force }, location.origin);
     setTimeout(() => { if (!panel.hidden) render(); }, 13000);
   };
   // trust_level 多来源：preload currentUser / Discourse 全局 / session / summary
@@ -462,15 +462,16 @@ const setupHeader = () => {
   const scoreRow = () => {
     const ldc = ext?.ldc?.available_balance;
     const cdk = ext?.cdk?.user?.score;
-    const stale = !ext && extAsked && Date.now() - extAsked > 12000;
+    const stale = extAsked && Date.now() - extAsked > 12000;
+    const errText = (e) => e === 'auth' ? '未登录' : e ? '未连接' : (stale ? '未连接' : '…');
     // 点击只是打开对应站点（已登录直接进，未登录在那边登录），不触发授权/数据请求
     const cell = (icon, label, val, href) =>
       `<a class="ldplus-score" href="${href}" target="_blank" rel="noopener">` +
       `<span>${icon} ${label}</span>` + (val ? `<b>${val}</b>` : '') + '</a>';
     return '<div class="ldplus-scores">' +
-      cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : (stale ? '未连接' : '…'),
+      cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : errText(ext?.ldc?.error),
         'https://credit.linux.do/home') +
-      cell('🎁', 'CDK', cdk !== undefined ? fmt(cdk) : (stale ? '未连接' : '…'),
+      cell('🎁', 'CDK', cdk !== undefined ? fmt(cdk) : errText(ext?.cdk?.error),
         'https://cdk.linux.do/') +
       cell('🛒', '士多', '', 'https://ldcstore.com/') +
       '</div>';
@@ -577,7 +578,7 @@ const setupHeader = () => {
         render();
       }));
     panel.querySelector('[data-act=refresh]')?.addEventListener('click', () => {
-      requestExt(); fetchSummary(); if (tab === 'rank') fetchBoard();
+      requestExt(true); fetchSummary(); if (tab === 'rank') fetchBoard();
     });
     panel.querySelector('[data-act=width]')?.addEventListener('click', () => {
       const wide = panel.classList.toggle('ldplus-wide');
