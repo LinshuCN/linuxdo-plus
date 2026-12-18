@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         LINUX DO 侧边栏拖动排序 + 只留自定义
+// @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.0
+// @version      7.0.1
 // @description  加载器：每次打开 LINUX DO 从 GitHub 拉最新代码执行，刷新即新版
 // @match        https://linux.do/*
 // @run-at       document-start

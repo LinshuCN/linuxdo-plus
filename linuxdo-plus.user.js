@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         LINUX DO 侧边栏拖动排序 + 只留自定义
+// @name         LINUX DO Plus
 // @namespace    linshu
-// @version      6.1.0
-// @description  只留自定义版块；左侧三横线拖动排序并记住；展开键移到最右边
+// @version      6.2.0
+// @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/LDStatus 原生化呈现
 // @match        https://linux.do/*
 // @run-at       document-start
 // @grant        none
