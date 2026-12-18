@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.1
+// @version      7.0.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -464,7 +464,6 @@ const setupHeader = () => {
     const avatar = document.querySelector('#current-user img.avatar')?.src ?? '';
     const sub = [
       level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
-      pct !== null ? `完成度 ${pct}%${partial ? '（兜底）' : ''}` : '',
       readingText(),
     ].filter(Boolean).join(' · ');
     const body = { reqs: reqsHtml, trend: trendHtml, rank: rankHtml, me: meHtml }[tab]();
