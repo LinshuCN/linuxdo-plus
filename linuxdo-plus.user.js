@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.1.0
+// @version      7.1.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -22,8 +22,12 @@ document.documentElement.append(
     textContent: `
       :is([data-section-name=categories],[data-section-name=tags],
           [data-section-name^=chat-]),
-      .user-menu:not(#ldplus-panel) .menu-tabs-container { display:none!important }
-      .user-menu.ldplus-notif .menu-tabs-container{display:flex!important}
+      /* 只隐藏头像模式的页签列；通知模式(ldplus-notif)必须显示原生页签列。
+         注意 :not(#id) 特异性高，隐藏规则须带 :not(.ldplus-notif) 才不误伤通知 */
+      .user-menu:not(#ldplus-panel):not(.ldplus-notif) .menu-tabs-container
+        {display:none!important}
+      .user-menu:not(#ldplus-panel).ldplus-notif .menu-tabs-container
+        {display:flex!important}
       /* 通知下拉只留通知相关页签：删收藏、个人资料 */
       .user-menu.ldplus-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
         {display:none!important}
@@ -36,8 +40,14 @@ document.documentElement.append(
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
       .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
-      #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;justify-content:center;
-        gap:.32em;white-space:nowrap;overflow:hidden;font-size:var(--font-down-1)}
+      #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
+        background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
+        text-decoration:none!important;border-radius:var(--d-border-radius);
+        padding:.45em .55em;font-size:var(--font-down-1);
+        display:flex;align-items:center;justify-content:center;gap:.32em;
+        white-space:nowrap;overflow:hidden;line-height:1.35}
+      #ldplus-panel .ldplus-score:hover{background:var(--d-hover)!important;
+        color:var(--primary)!important;text-decoration:none!important}
       .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
       .ldplus-table{width:100%;border-collapse:collapse}
       .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
@@ -452,7 +462,7 @@ const setupHeader = () => {
     const errText = (e) => e === 'auth' ? '未登录' : e ? '未连接' : (stale ? '未连接' : '…');
     // 点击只是打开对应站点（已登录直接进，未登录在那边登录），不触发授权/数据请求
     const cell = (icon, label, val, href) =>
-      `<a class="btn ldplus-score" href="${href}" target="_blank" rel="noopener">` +
+      `<a class="ldplus-score" href="${href}" target="_blank" rel="noopener">` +
       `<span>${icon} ${label}</span>` + (val ? `<b>${val}</b>` : '') + '</a>';
     return '<div class="ldplus-scores">' +
       cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : errText(ext?.ldc?.error),
@@ -504,8 +514,16 @@ const setupHeader = () => {
     const body = { reqs: reqsHtml, bookmarks: bookmarksHtml }[tab]();
     const updated = ext?.ts
       ? `更新于 ${new Date(ext.ts).toTimeString().slice(0, 5)}` : '';
+    // 原生 DOM 顺序：menu-tabs-container 在前、quick-access-panel 在后，
+    // .panel-body-contents 是 row-reverse，页签列才落右侧、内容在左
     panel.innerHTML =
       '<div class="panel-body"><div class="panel-body-contents">' +
+      '<div class="menu-tabs-container"><div class="tabs-list">' +
+      TABS.map(([id, label, icon]) =>
+        `<button class="btn${tab === id ? ' active' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
+        `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
+      ).join('') +
+      '</div></div>' +
       '<div class="quick-access-panel">' +
       (tab === 'bookmarks'
         // 收藏页就用原生收藏页：只有原生书签列表 + 原生 show-all 底条
@@ -518,24 +536,23 @@ const setupHeader = () => {
           scoreRow() + body +
           `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
           '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a></div>') +
-      '</div>' +
-      '<div class="menu-tabs-container"><div class="tabs-list">' +
-      TABS.map(([id, label, icon]) =>
-        `<button class="btn${tab === id ? ' active' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
-        `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
-      ).join('') +
-      '</div></div></div></div>';
-    panel.querySelector('[data-showall]')?.addEventListener('click', () => {
-      location.href = `/u/${encodeURIComponent(username)}/activity/bookmarks`;
-    });
-    panel.querySelectorAll('[data-tab]').forEach((b) =>
-      b.addEventListener('click', () => {
-        tab = b.dataset.tab;
-        if (tab === 'bookmarks') fetchBookmarks();
-        render();
-      }));
+      '</div></div></div>';
   };
 
+  // 页签/底条点击用面板级委托（只绑一次），不随 render 重绑；
+  // 先同步 render 切内容，再异步拉收藏，避免首点只高亮不切换
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-tab]');
+    if (b) {
+      tab = b.dataset.tab;
+      render();
+      if (tab === 'bookmarks') fetchBookmarks();
+      return;
+    }
+    if (e.target.closest?.('[data-showall]')) {
+      location.href = `/u/${encodeURIComponent(username)}/activity/bookmarks`;
+    }
+  });
   const setPanel = (open) => {
     panel.hidden = !open;
     panelLi.classList.toggle('active', open);
