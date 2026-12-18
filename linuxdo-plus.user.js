@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.4.3
+// @version      7.5.0
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -24,9 +24,9 @@ document.documentElement.append(
           [data-section-name^=chat-]),
       /* 只隐藏头像模式的页签列；通知模式(ldplus-notif)必须显示原生页签列。
          注意 :not(#id) 特异性高，隐藏规则须带 :not(.ldplus-notif) 才不误伤通知 */
-      .user-menu:not(#ldplus-panel):not(.ldplus-notif) .menu-tabs-container
+      .d-header .user-menu:not(#ldplus-panel):not(.ldplus-notif) .menu-tabs-container
         {display:none!important}
-      .user-menu:not(#ldplus-panel).ldplus-notif .menu-tabs-container
+      .d-header .user-menu:not(#ldplus-panel).ldplus-notif .menu-tabs-container
         {display:flex!important}
       /* 通知下拉只留通知相关页签：删收藏、个人资料 */
       .user-menu.ldplus-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
@@ -37,117 +37,56 @@ document.documentElement.append(
       #ldplus-panel[hidden]{display:none!important}
       #ldplus-panel .quick-access-panel{overflow-y:auto}
       #ldplus-panel .quick-access-panel ul{max-height:none;overflow:visible}
-      /* 聊天挪移版：原生抽屉整个搬到顶栏下方（chat-drawer.scss 核实：
-         outlet 固定右下、.chat-drawer 400px、container 顶部圆角无底边）。
-         改 top 贴页眉下沿、right 与通知下拉同基准、圆角/边框/阴影同 menu-panel，
-         出现动画用原生 float-down。组件与数据全原生，只改定位。 */
+      /* 聊天窗原生化：不移 Ember 组件 DOM（重渲染会搬回/销毁节点），
+         改由 JS 给抽屉挂原生结构类（user-menu revamped + menu-tabs-container
+         tabs-list + btn/badge-notification），外壳与页签列由站点 CSS 渲染。
+         这里只剩不得不写的：定位、内联尺寸封顶、布局方向、用户删改项。 */
       .chat-drawer-outlet-container{top:var(--header-offset,4rem)!important;
         bottom:auto!important;left:auto!important;right:5px!important;
-        max-height:calc(100dvh - var(--header-offset,4rem) - 10px)!important;
-        width:auto!important;align-items:flex-end!important;z-index:999!important}
-      /* 宽高来源：组件内联 style（chatDrawerSize 拖拽尺寸存 localStorage），
-         width/height 的 !important 若被主题更高特异性规则压过会失效，
-         故再加 max-width/max-height 硬上限封顶内联值。 */
-      /* 宽同原生下拉：quick-access 320px + 页签列约44px（menu-panel.scss） */
+        width:auto!important;z-index:999!important}
+      /* 宽高是组件内联 style（拖拽尺寸），只能 !important 封顶；
+         364 = 原生下拉 quick-access 320 + 页签列 44 */
       html body .chat-drawer-outlet-container .chat-drawer{
         width:min(364px,calc(100vw - 10px))!important;
-        max-width:min(364px,calc(100vw - 10px))!important;
         height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
-        max-height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
         flex:none!important;animation:float-down 250ms ease}
       .chat-drawer.is-collapsed{height:auto!important}
-      /* 外壳照抄 .menu-panel：1px 边框、--secondary 底、--shadow-dropdown
-         阴影、--d-border-radius 四角（原生抽屉只有上两角大圆角、无底边） */
-      .chat-drawer .chat-drawer-container{--shadow-dropdown:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
-        background:var(--secondary);border:1px solid var(--content-border-color)!important;
+      /* 外壳同 .menu-panel 的变量（抽屉原只有上两角大圆角、无底边） */
+      .chat-drawer .chat-drawer-container{background:var(--secondary);
+        border:1px solid var(--content-border-color)!important;
         border-radius:var(--d-border-radius)!important;
         box-shadow:var(--shadow-dropdown)!important}
-      /* 去掉最上面横条：列表路由（有 .c-footer 页签）的 c-navbar 整行隐藏，
-         原生下拉也没有标题行；带输入框/筛选的搜索页保留（功能必需）。
-         会话页头部（返回/频道名）不在此列，保留原生样式。 */
-      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container:not(:has(input))
-        {display:none!important}
-      /* 频道行对齐原生下拉行：悬停 --d-hover（原生抽屉行是 --primary-very-low）、
-         去掉行间底边线（通知行无分隔线）；行高/头像30px/字号本就是原生抽屉规格不动。
-         分组标题去掉抽屉版 1.5rem 大上距，回到 common 版 .5rem 1rem。 */
-      .chat-drawer .channels-list-container .chat-channel-row{border-bottom:none!important}
-      .chat-drawer .channels-list-container .chat-channel-row:hover{background:var(--d-hover)}
-      /* 列表标题行去掉：「频道 ⋮」不在 navbar 里，而是列表组件内的
-         .chat-channel-divider（channels-list-public/direct 的分组标题行，
-         含筛选/选项按钮）；频道/私信/话题串列表一并隐藏，
-         搜索页输入条不在此列、保留 */
-      html body .chat-drawer .channels-list-container .chat-channel-divider,
-      html body .chat-drawer .chat-channel-divider.public-channels-section,
-      html body .chat-drawer .chat-channel-divider.direct-message-channels-section,
-      html body .chat-drawer .chat-channel-divider.starred-channels-section
-        {display:none!important}
-      /* 输入区底距同原生下拉 panel-body-bottom 的 .75em；输入框边框/圆角
-         本就是原生 chat-composer 规格（--d-chat-input-*），不动 */
-      .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
-      .chat-drawer .chat-drawer-resizer{display:none!important}
-      /* 会话头部：返回+头像/频道名留在左边不动（原生布局）；
-         只删右边按钮组里的最小化(toggle)/最大化(full-page)/关闭(close/open-drawer)，
-         其余右按钮靠右对齐（actions 原生 margin-left:auto 保留） */
-      .chat-drawer :is(.c-navbar__toggle-drawer-button,.c-navbar__full-page-button,
-        .c-navbar__close-drawer-button,.c-navbar__open-drawer-button)
-        {display:none!important}
-      .chat-drawer .c-navbar{justify-content:flex-start}
-      .chat-drawer .c-navbar__actions{margin-left:auto}
-      /* 底栏改侧栏：原生 .c-footer 是频道/私信/话题串/搜索页签导航
-         （chat-footer.gjs），原在列表路由底部横排。改 grid 让它落右侧竖排，
-         图标列规格同原生 tabs-list（只留图标、选中底色块），内容区在左。
-         无 footer 的频道页（消息+composer）保持原纵向布局不动。 */
+      /* 底栏改右侧页签列：grid 只定方向，列内规格全靠原生 tabs-list 类 */
       .chat-drawer .c-drawer-routes:has(> .c-footer){display:grid!important;
         grid-template:"nav nav" auto "content rail" 1fr / 1fr auto;height:100%}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;min-width:0}
-      /* 侧栏规格同原生 tabs-list：窄列约44px、无整列背景，
-         选中/悬停只染图标小底色块，不染整钮（否则成大竖条） */
-      /* 间距根源（chat-footer.scss）：容器 justify-content:space-between +
-         页签项 flex-grow:1;height:100%，竖排后三钮被拉开分布全高。
-         逐项强制覆盖：容器顶部对齐、页签项 flex:0 0 auto;height:auto。
-         列规格照抄 tabs-list：无顶部 padding、钮 .375em、图标 .5em/1em。 */
-      /* 侧栏逐项照抄原生 .user-menu.revamped .tabs-list（menu-panel.scss）：
-         容器 flex column、无 padding/背景；分隔线=quick-access 的
-         border-right 1px var(--content-border-color)，落在列左侧；
-         列宽原生无写死，由钮 padding .375em + 图标 1em + 图标 padding
-         .5em 撑出 2.75em，此处不写死宽度以免字号变化时不一致。
-         钮 display:flex;position:relative;border-radius:0;padding:.375em；
-         图标 border-radius:var(--d-border-radius);color:var(--primary-medium);
-         padding:.5em；选中图标 color/background 用 --d-sidebar-active-*；
-         悬停钮 background:none、图标 background:var(--d-hover)；
-         未读角标 absolute;right:6px;top:6px（原生 badge-notification，
-         底色 --tertiary-med-or-tertiary，字号 --font-down-3）。
-         覆盖 c-footer 原生分布：space-between/flex-grow:1/height:100%/
-         padding-block:.75rem/font-up-2 图标，全部压回 tabs-list 值。 */
-      .chat-drawer .c-footer{grid-area:rail;display:flex!important;
-        flex-direction:column;justify-content:flex-start!important;
-        align-items:stretch;align-content:flex-start;gap:0;height:100%;
-        box-sizing:border-box;padding:0;background:transparent;
-        border-top:none;border-left:1px solid var(--content-border-color);
-        overflow-y:auto;overscroll-behavior:contain;position:static}
-      .chat-drawer .c-footer .c-footer__item{display:flex!important;
-        flex-direction:row;flex:0 0 auto!important;width:auto;
-        height:auto!important;max-height:max-content;margin:0;
-        position:relative;border-radius:0;padding:.375em!important;
-        background:transparent!important;color:inherit}
-      .chat-drawer .c-footer .c-footer__item .d-icon{padding:.5em;
-        font-size:1em;margin-right:0;color:var(--primary-medium);
-        border-radius:var(--d-border-radius)}
-      .chat-drawer .c-footer .c-footer__item .c-unread-indicator{
-        position:absolute;right:6px;top:6px;left:auto;margin-left:0;
-        background-color:var(--tertiary-med-or-tertiary);
-        font-size:var(--font-down-3)}
+      /* c-footer 原生横排分布（space-between/flex-grow/height:100%/大图标），
+         竖排后只压方向与分布，钮/图标/角标规格由 tabs-list 类渲染；
+         分隔线落在列左侧（原生 quick-access 的 border-right 同值） */
+      .chat-drawer .c-footer{grid-area:rail;flex-direction:column;
+        justify-content:flex-start!important;gap:0;padding:0;position:static;
+        border-top:none;border-left:1px solid var(--content-border-color)}
+      .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;
+        height:auto!important;padding:.375em!important;font-size:1em}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
+      /* 原生页签选中类是 .active，聊天页签是 .--active，只补这一条映射 */
       .chat-drawer .c-footer .c-footer__item.--active .d-icon{
         color:var(--d-sidebar-active-color);
         background-color:var(--d-sidebar-active-background)}
-      .chat-drawer .c-footer .c-footer__item:not(.--active):hover,
-      .chat-drawer .c-footer .c-footer__item:not(.--active):focus-visible{
-        background:none!important}
-      .chat-drawer .c-footer .c-footer__item:not(.--active):hover .d-icon,
-      .chat-drawer .c-footer .c-footer__item:not(.--active):focus-visible .d-icon{
-        background-color:var(--d-hover);color:var(--primary-medium)}
+      .chat-drawer .c-footer .c-unread-indicator{position:absolute;
+        right:6px;top:6px;left:auto;margin:0}
+      /* 用户删改项：列表顶部横条、频道/私信标题行、最小化/最大化/关闭、
+         拖拽手柄；会话头部左返回头像、右钮靠右是原生布局，不写规则 */
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container:not(:has(input)),
+      .chat-drawer .chat-channel-divider,
+      .chat-drawer :is(.c-navbar__toggle-drawer-button,.c-navbar__full-page-button,
+        .c-navbar__close-drawer-button,.c-navbar__open-drawer-button),
+      .chat-drawer .chat-drawer-resizer{display:none!important}
+      /* 频道行同原生下拉行：悬停 --d-hover、无行间线 */
+      .chat-drawer .chat-channel-row{border-bottom:none!important}
+      .chat-drawer .chat-channel-row:hover{background:var(--d-hover)}
+      .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
       .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
@@ -273,6 +212,7 @@ const setup = () => {
   applyDomOrder();
   setupHeader();
   ensureHeaderOrder();
+  decorateChat();
   const logo = document.getElementById('site-logo');
   if (logo && !logo.dataset.ldplus) {
     logo.dataset.ldplus = '1';
@@ -286,7 +226,7 @@ const setup = () => {
     wrap.append(img, text);
     (logo.closest('picture') ?? logo).replaceWith(wrap);
   }
-  const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+  const menu = document.querySelector('.d-header .user-menu:not(#ldplus-panel)');
   if (menu && notifMode) {
     menu.classList.add('ldplus-notif');
   } else if (menu && menu.dataset.tabId !== 'profile') {
@@ -367,11 +307,38 @@ const watchRoots = () => {
 watchRoots();
 scheduleSetup();
 
+// 聊天窗挂原生结构类：外壳/页签列交给站点 CSS，不逐项抄参数。
+// 只加类不移节点，Ember 重渲染换节点后由观察器再挂。
+let chatObserved = null;
+const decorateChat = () => {
+  const outlet = document.querySelector('.chat-drawer-outlet-container');
+  if (!outlet) return;
+  if (chatObserved !== outlet) {
+    chatObserved = outlet;
+    new MutationObserver(scheduleSetup)
+      .observe(outlet, { childList: true, subtree: true });
+  }
+  outlet.querySelector('.chat-drawer-container')
+    ?.classList.add('user-menu', 'revamped', 'show-avatars');
+  const footer = outlet.querySelector('.c-footer');
+  footer?.classList.add('menu-tabs-container', 'tabs-list');
+  footer?.querySelectorAll('.c-footer__item')
+    .forEach((el) => el.classList.add('btn'));
+  footer?.querySelectorAll('.c-unread-indicator')
+    .forEach((el) => el.classList.add('badge-notification'));
+};
+
 // ---- 顶栏与头像小窗 ----
 // 头像小窗保留：点头像打开直接是个人资料页，右侧标签竖列隐藏。
 // 顶栏加铃铛（打开原生小窗并显示标签竖列，各种通知都在里面），
 // 顺序：发帖 搜索 聊天 通知 等级 头像（沟通类相邻、等级贴头像）。收藏在等级面板侧栏。
 let username = null;
+// 服务查找两路：window.Discourse 是 application instance（inject-objects），
+// lookup 在 instance 与 __container__ 上都可能有，逐个试，拿不到才兜底
+const svc = (name) => {
+  try { return window.Discourse?.lookup?.(name) ??
+    window.Discourse?.__container__?.lookup(name); } catch { return null; }
+};
 let notifMode = false; // 铃铛打开小窗时为 true：显示标签竖列、不跳个人资料页
 let headerEls = null; // {postLi, notifLi, panelLi, closeOthers}
 let ownSearchLi = null;
@@ -400,7 +367,7 @@ const ensureHeaderOrder = () => {
         // 不能发 header:keyboard-trigger：欢迎横幅搜索框在视口内时
         // header 明确不 toggle、横幅监听又要 appEvent.event.preventDefault，
         // 没带 event 会抛错落到 /search 全屏。
-        const search = window.Discourse?.__container__?.lookup('service:search');
+        const search = svc('service:search');
         if (!search) throw new Error('no container');
         search.visible = !search.visible;
         if (!search.visible) search.highlightTerm = '';
@@ -456,10 +423,10 @@ const setupHeader = () => {
   // 并置标志让头像 capture 放行这一次。
   let suppressAvatarSwitch = false;
   const closeNativeMenu = () => {
-    if (!document.querySelector('.user-menu:not(#ldplus-panel)')) return;
+    if (!document.querySelector('.d-header .user-menu:not(#ldplus-panel)')) return;
     notifMode = false;
     try {
-      const header = window.Discourse?.__container__?.lookup('service:header');
+      const header = svc('service:header');
       if (!header) throw new Error('no container');
       header.userVisible = false;
     } catch {
@@ -470,12 +437,12 @@ const setupHeader = () => {
   };
   notifLi.addEventListener('pointerdown', () => {
     bellWasNotif = !!document.querySelector(
-      '.user-menu:not(#ldplus-panel).ldplus-notif');
+      '.d-header .user-menu:not(#ldplus-panel).ldplus-notif');
   }, true);
   notifLi.querySelector('button').addEventListener('click', () => {
     closePanel();
     closeChat();
-    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+    const menu = document.querySelector('.d-header .user-menu:not(#ldplus-panel)');
     if (bellWasNotif) {
       bellWasNotif = false;
       notifMode = false;
@@ -498,7 +465,7 @@ const setupHeader = () => {
     if (suppressAvatarSwitch) return;
     closePanel();
     closeChat();
-    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+    const menu = document.querySelector('.d-header .user-menu:not(#ldplus-panel)');
     if (menu && menu.classList.contains('ldplus-notif')) {
       e.preventDefault();
       e.stopPropagation();
@@ -780,7 +747,7 @@ const setupHeader = () => {
     // 顶栏按钮或页面空白时补上同等行为，经 header 服务直接关
     closeNativeMenu();
     try {
-      const search = window.Discourse?.__container__?.lookup('service:search');
+      const search = svc('service:search');
       if (search?.visible) { search.visible = false; search.highlightTerm = ''; }
     } catch {}
   });
@@ -803,7 +770,7 @@ const setupHeader = () => {
     closeChat = () => {
       if (!drawerOpen()) return;
       try {
-        const ev = window.Discourse?.__container__?.lookup('service:app-events');
+        const ev = svc('service:app-events');
         if (ev) { ev.trigger('chat:toggle-close'); return; }
         throw new Error('no container');
       } catch { nativeChatBtn.click(); }
