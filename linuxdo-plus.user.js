@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.2
+// @version      7.0.3
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -27,11 +27,11 @@ document.documentElement.append(
             #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
               width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
-              overflow:hidden;z-index:1000;padding:0!important;
+              overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
               display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
             #ldplus-panel.ldplus-wide{width:440px}
-            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;
+            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;overflow-x:hidden;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
             .ldplus-rail{order:2;width:46px;flex:none;margin-left:auto;align-self:stretch;
               border-left:1px solid var(--content-border-color);
@@ -43,11 +43,14 @@ document.documentElement.append(
             .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
             .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
             .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
-            .ldplus-scores{display:flex;gap:6px;padding:0 1rem .6em}
-            .ldplus-score{flex:1;background:var(--hover);color:var(--primary);
-              border-radius:var(--d-border-radius);padding:.45em .6em;white-space:nowrap}
-            .ldplus-score:hover{color:var(--primary);text-decoration:none}
-            .ldplus-score b{float:right;font-variant-numeric:tabular-nums}
+            .ldplus-scores{display:flex;gap:6px;padding:0 1rem .6em;box-sizing:border-box}
+            #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
+              background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
+              text-decoration:none!important;border-radius:4px;padding:.45em .6em;
+              overflow-wrap:anywhere;line-height:1.35}
+            #ldplus-panel .ldplus-score:hover{background:var(--hover,#e9e9e9)!important;
+              color:var(--primary)!important;text-decoration:none!important}
+            .ldplus-score b{float:right;font-variant-numeric:tabular-nums;margin-left:.4em}
             .ldplus-table{width:100%;border-collapse:collapse}
             .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
               font-size:var(--font-down-1);padding:.45em 1rem;
@@ -317,19 +320,52 @@ const setupHeader = () => {
     window.postMessage({ type: 'ldplus-request-data' }, location.origin);
     setTimeout(() => { if (!panel.hidden) render(); }, 13000);
   };
-  const fetchSummary = async () => {
+  // trust_level 多来源：preload currentUser / Discourse 全局 / session / summary
+  let trustLevel = null;
+  const pickLevel = (...vals) => {
+    for (const v of vals) {
+      const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
+      if (Number.isInteger(n) && n >= 0 && n <= 4) return n;
+    }
+    return null;
+  };
+  const levelFromPage = () => {
     try {
-      const r = await fetch0(`/u/${encodeURIComponent(username)}/summary.json`,
-        { credentials: 'include' });
+      const el = document.getElementById('data-preloaded');
+      const pre = JSON.parse(el?.dataset?.preloaded ?? '{}');
+      const cu = typeof pre.currentUser === 'string'
+        ? JSON.parse(pre.currentUser) : pre.currentUser;
+      const n = pickLevel(cu?.trust_level, cu?.trustLevel);
+      if (n !== null) return n;
+    } catch {}
+    try {
+      const cu = window.Discourse?.User?.current?.() ?? window.Discourse?.currentUser;
+      return pickLevel(cu?.trust_level, cu?.trustLevel, cu?.get?.('trust_level'));
+    } catch { return null; }
+  };
+  const fetchSummary = async () => {
+    trustLevel ??= levelFromPage();
+    try {
+      const [r, rs] = await Promise.all([
+        fetch0(`/u/${encodeURIComponent(username)}/summary.json`, { credentials: 'include' }),
+        trustLevel === null
+          ? fetch0('/session/current.json', { credentials: 'include' }).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      if (rs?.ok) {
+        const js = await rs.json().catch(() => null);
+        trustLevel ??= pickLevel(js?.current_user?.trust_level, js?.currentUser?.trust_level);
+      }
       if (r.ok) {
         const j = await r.json();
-        // trust_level 在响应的 user 里，user_summary 里没有，合并进来
         if (j.user_summary) {
-          summary = { ...j.user_summary,
-            trust_level: j.user?.trust_level ?? j.user_summary.trust_level };
+          trustLevel ??= pickLevel(j.user?.trust_level, j.users?.[0]?.trust_level,
+            j.user_summary.trust_level, j.user_summary.trustLevel);
+          summary = { ...j.user_summary, trust_level: trustLevel ?? undefined };
         }
       }
     } catch {}
+    trustLevel ??= levelFromPage();
     if (!panel.hidden) render();
   };
   const fetchBoard = async () => {
@@ -365,7 +401,7 @@ const setupHeader = () => {
   };
   const levelInfo = () => {
     const c = ext?.connect;
-    const level = c?.level ?? summary?.trust_level ?? null;
+    const level = pickLevel(c?.level, summary?.trust_level, trustLevel, levelFromPage());
     const target = c?.target ?? (level !== null && level < 4 ? level + 1 : null);
     const { items, partial } = reqItems();
     const pct = items.length
