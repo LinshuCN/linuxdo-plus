@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.2
+// @version      7.5.3
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -70,10 +70,6 @@ document.documentElement.append(
       .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;
         height:auto!important;padding:.375em!important;font-size:1em}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
-      /* 原生页签选中类是 .active，聊天页签是 .--active，只补这一条映射 */
-      .chat-drawer .c-footer .c-footer__item.--active .d-icon{
-        color:var(--d-sidebar-active-color);
-        background-color:var(--d-sidebar-active-background)}
       .chat-drawer .c-footer .c-unread-indicator{position:absolute;
         right:6px;top:6px;left:auto;margin:0}
       /* 用户删改项：列表顶部横条、频道/私信标题行、最小化/最大化/关闭、
@@ -315,15 +311,26 @@ const decorateChat = () => {
   if (!outlet) return;
   if (chatObserved !== outlet) {
     chatObserved = outlet;
-    new MutationObserver(scheduleSetup)
-      .observe(outlet, { childList: true, subtree: true });
+    // attributes 盯 class：切页签时 Ember 只改 --active 类名，
+    // 要靠它把 .active 同步过去（同步本身不再产生类名变化，不会自循环）
+    new MutationObserver(scheduleSetup).observe(outlet,
+      { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   }
   outlet.querySelector('.chat-drawer-container')
     ?.classList.add('user-menu', 'revamped', 'show-avatars');
   const footer = outlet.querySelector('.c-footer');
   footer?.classList.add('menu-tabs-container', 'tabs-list');
-  footer?.querySelectorAll('.c-footer__item')
-    .forEach((el) => el.classList.add('btn'));
+  // 页签项挂原生 menu-tab 全套类（btn btn-flat btn-icon no-text
+  // user-menu-tab，menu-tab.gjs），选中态 --active 同步成原生 .active：
+  // tabs-list 的选中图标底色、未选中悬停（:not(.active):hover 图标
+  // --d-hover、钮背景 none）全由站点 CSS 渲染；选中悬停时 :not(.active)
+  // 不命中，btn-flat 的 hover 背景（--d-hover）落在钮上，正是原生那圈
+  // 比选中图标块大一圈的预选框。只挂 btn 时选中项也被 :not(.active)
+  // 命中，钮背景被压成 none，那圈就没了。
+  footer?.querySelectorAll('.c-footer__item').forEach((el) => {
+    el.classList.add('btn', 'btn-flat', 'btn-icon', 'no-text', 'user-menu-tab');
+    el.classList.toggle('active', el.classList.contains('--active'));
+  });
   footer?.querySelectorAll('.c-unread-indicator')
     .forEach((el) => el.classList.add('badge-notification'));
 };
