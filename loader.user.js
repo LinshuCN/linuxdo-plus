@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.0.1
+// @version      8.0.2
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
 // @match        https://cdk.linux.do/*
@@ -11,6 +11,7 @@
 // @grant        GM_addElement
 // @grant        GM_setValue
 // @grant        GM_getValue
+// @connect      api.github.com
 // @connect      cdn.jsdelivr.net
 // @connect      raw.githubusercontent.com
 // @connect      credit.linux.do
@@ -91,14 +92,15 @@
     }
     return false;
   }
-  var results = [], pending = URLS.length;
+  var results = [], pending = 1; // 哨兵：全部发起后 settle 一次
   function settle() {
     if (--pending > 0) return;
     var best = null;
     results.forEach(function (c) { if (c && (!best || newer(c, best))) best = c; });
     if (best) onCode(best);
   }
-  URLS.forEach(function (u) {
+  function fetchBody(u) {
+    pending++;
     try {
       GM_xmlhttpRequest({
         // 时间戳查询串 + no-cache 头双重防缓存：jsDelivr @main 曾卡旧版数小时
@@ -108,7 +110,28 @@
         onerror: settle, ontimeout: settle
       });
     } catch (e) { settle(); }
-  });
+  }
+  // 三源取最新：先查 main 最新 commit sha，拉 jsDelivr 钉版（即时且不变，
+  // 不受 @main 分支缓存滞后影响）；@main + raw 双源并行兜底。API 失败不影响兜底。
+  pending++;
+  try {
+    GM_xmlhttpRequest({
+      method: 'GET',
+      url: 'https://api.github.com/repos/LinshuCN/linuxdo-plus/commits/main',
+      timeout: 8000,
+      headers: { Accept: 'application/vnd.github+json' },
+      onload: function (r) {
+        try {
+          var sha = r.status === 200 && JSON.parse(r.responseText).sha;
+          if (sha) fetchBody('https://cdn.jsdelivr.net/gh/LinshuCN/linuxdo-plus@' + sha + '/linuxdo-plus.user.js');
+        } catch (e) {}
+        settle();
+      },
+      onerror: settle, ontimeout: settle
+    });
+  } catch (e) { settle(); }
+  URLS.forEach(fetchBody);
+  settle();
 
   // ---- 数据服务：本体 postMessage 请求，加载器跨域拿数后回传 ----
   function gmGet(url, headers) {
