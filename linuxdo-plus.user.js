@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.6
+// @version      7.5.7
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -794,10 +794,24 @@ const setupHeader = () => {
         throw new Error('no container');
       } catch { nativeChatBtn.click(); }
     };
-    // capture 抢在原生 toggle 前：抽屉未开时先关其他下拉，一次点击切到聊天；
-    // 已开时不拦截，交给原生 toggle 关闭。不 preventDefault。
-    chatLi.addEventListener('click', () => {
-      if (drawerOpen()) return;
+    // 同铃铛 toggle 竞态：抽屉开着时 pointerdown 可能已被原生外部关闭
+    // 关掉，click 再按「未开」走原生 toggle 就重开了，表现为点图标关不掉。
+    // pointerdown capture 先记状态，click 据此判定：原本开着就拦下原生
+    // toggle 并确保关闭；原本没开才关其他下拉、放行原生打开。
+    let chatWasOpen = false;
+    chatLi.addEventListener('pointerdown', () => {
+      chatWasOpen = drawerOpen();
+      // 按下后拖开没触发 click 时别让状态残留到下一次（键盘）点击
+      setTimeout(() => { chatWasOpen = false; }, 3000);
+    }, true);
+    chatLi.addEventListener('click', (e) => {
+      if (chatWasOpen) {
+        chatWasOpen = false;
+        e.preventDefault();
+        e.stopPropagation();
+        closeChat();
+        return;
+      }
       closePanel();
       closeNativeMenu();
     }, true);
