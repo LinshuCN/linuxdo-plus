@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.0.4
+// @version      8.1.0
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
 // @match        https://cdk.linux.do/*
@@ -62,8 +62,6 @@
   function run(code, from) {
     try { GM_addElement('script', { textContent: code }); ran = true; console.log('[LINUX DO Plus] GM_addElement from', from); return; }
     catch (e) { console.error('[LINUX DO Plus] GM_addElement failed', e); }
-    try { unsafeWindow.eval(code); ran = true; console.log('[LINUX DO Plus] ran in page from', from); return; }
-    catch (e) { console.error('[LINUX DO Plus] page eval failed', e); }
     try {
       var s = document.createElement('script');
       s.textContent = code;
@@ -99,46 +97,44 @@
     }
     return false;
   }
-  var results = [], pending = 1; // 哨兵：全部发起后 settle 一次
-  function settle() {
-    if (--pending > 0) return;
-    var best = null;
-    results.forEach(function (c) { if (c && (!best || newer(c, best))) best = c; });
-    if (best) onCode(best);
-  }
+  // 更新检查顺序兜底：先 API 拿 sha 拉钉版（即时且不变），成功即停；
+  // 失败才并行 @main + raw。5 分钟 TTL 内不重复查（缓存本体已同步注入）。
+  var CHECK_KEY = 'linuxdo-plus-checked-at';
+  var lastCheck = 0;
+  try { lastCheck = +localStorage.getItem(CHECK_KEY) || 0; } catch (e) {}
   function fetchBody(u) {
-    pending++;
-    try {
-      GM_xmlhttpRequest({
-        // 时间戳查询串 + no-cache 头双重防缓存：jsDelivr @main 曾卡旧版数小时
-        method: 'GET', url: u + '?t=' + Date.now(), timeout: 8000,
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
-        onload: function (r) { if (r.status === 200) results.push(r.responseText); settle(); },
-        onerror: settle, ontimeout: settle
-      });
-    } catch (e) { settle(); }
-  }
-  // 三源取最新：先查 main 最新 commit sha，拉 jsDelivr 钉版（即时且不变，
-  // 不受 @main 分支缓存滞后影响）；@main + raw 双源并行兜底。API 失败不影响兜底。
-  pending++;
-  try {
-    GM_xmlhttpRequest({
-      method: 'GET',
-      url: 'https://api.github.com/repos/LinshuCN/linuxdo-plus/commits/main',
-      timeout: 8000,
-      headers: { Accept: 'application/vnd.github+json' },
-      onload: function (r) {
-        try {
-          var sha = r.status === 200 && JSON.parse(r.responseText).sha;
-          if (sha) fetchBody('https://cdn.jsdelivr.net/gh/LinshuCN/linuxdo-plus@' + sha + '/linuxdo-plus.user.js');
-        } catch (e) {}
-        settle();
-      },
-      onerror: settle, ontimeout: settle
+    return new Promise(function (resolve) {
+      try {
+        GM_xmlhttpRequest({
+          // 时间戳查询串 + no-cache 头双重防缓存：jsDelivr @main 曾卡旧版数小时
+          method: 'GET', url: u + '?t=' + Date.now(), timeout: 8000,
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
+          onload: function (r) { resolve(r.status === 200 ? r.responseText : null); },
+          onerror: function () { resolve(null); },
+          ontimeout: function () { resolve(null); }
+        });
+      } catch (e) { resolve(null); }
     });
-  } catch (e) { settle(); }
-  URLS.forEach(fetchBody);
-  settle();
+  }
+  function checkUpdate() {
+    try { localStorage.setItem(CHECK_KEY, String(Date.now())); } catch (e) {}
+    gmGetJson('https://api.github.com/repos/LinshuCN/linuxdo-plus/commits/main',
+      { Accept: 'application/vnd.github+json' })
+      .then(function (j) {
+        return j && j.sha
+          ? fetchBody('https://cdn.jsdelivr.net/gh/LinshuCN/linuxdo-plus@' + j.sha + '/linuxdo-plus.user.js')
+          : null;
+      })
+      .then(function (code) {
+        if (code) { onCode(code); return null; }
+        return Promise.all(URLS.map(fetchBody)).then(function (codes) {
+          var best = null;
+          codes.forEach(function (c) { if (c && (!best || newer(c, best))) best = c; });
+          if (best) onCode(best);
+        });
+      });
+  }
+  if (!cached || Date.now() - lastCheck > 5 * 60 * 1000) checkUpdate();
 
   // ---- 数据服务：本体 postMessage 请求，加载器跨域拿数后回传 ----
   function gmGet(url, headers) {
@@ -152,6 +148,12 @@
           ontimeout: function () { resolve(null); }
         });
       } catch (e) { resolve(null); }
+    });
+  }
+  function gmGetJson(url, headers) {
+    return gmGet(url, headers).then(function (r) {
+      if (!r || r.status !== 200) return null;
+      try { return JSON.parse(r.responseText); } catch (e) { return null; }
     });
   }
   // 区分登录失效（401/403）与网络错误，面板据此显示「未登录」/「未连接」
@@ -177,7 +179,7 @@
     var m = h1 && h1.textContent.match(/(\d+)\s*级用户/);
     if (m) out.level = +m[1];
     var card = null;
-    doc.querySelectorAll('div.card, div').forEach(function (div) {
+    doc.querySelectorAll('div.card').forEach(function (div) {
       if (card) return;
       var h2 = div.querySelector(':scope > h2, h2.card-title');
       if (h2 && /信任级别\s*\d+\s*的要求/.test(h2.textContent) &&
@@ -255,15 +257,14 @@
   }
 
   var fetching = null;
-  var lastPayload = null; // 5 分钟 TTL：开面板用缓存，手动刷新 force 绕过
-  function fetchAll(force) {
+  var lastPayload = null; // 5 分钟 TTL：开面板用缓存
+  function fetchAll() {
     if (fetching) return fetching;
-    if (!force && lastPayload && Date.now() - lastPayload.ts < 5 * 60 * 1000) {
+    if (lastPayload && Date.now() - lastPayload.ts < 5 * 60 * 1000) {
       return Promise.resolve(lastPayload);
     }
     fetching = Promise.all([
       gmGet('https://credit.linux.do/api/v1/oauth/user-info', creditHeaders).then(jsonResult),
-      gmGet('https://credit.linux.do/api/v1/dashboard/stats/daily?days=14', creditHeaders).then(jsonResult),
       gmGet('https://connect.linux.do/', { Accept: 'text/html' })
         .then(function (r) { return r && r.status === 200 ? parseConnect(r.responseText) : null; }),
       fetchCdk()
@@ -272,11 +273,7 @@
       // 瘦身：只回传/缓存面板需要的字段
       var ldc = res[0].error ? { error: res[0].error }
         : { available_balance: res[0].data && res[0].data.available_balance };
-      var daily = Array.isArray(res[1].data) ? res[1].data.map(function (d) {
-        return { date: d.date || d.day || d.created_at, income: d.income ?? d.total_receive ?? d.receive,
-          expense: d.expense ?? d.total_payment ?? d.payment, balance: d.balance ?? d.available_balance };
-      }) : null;
-      lastPayload = { ldc: ldc, ldcDaily: daily, connect: res[2], cdk: res[3], ts: Date.now() };
+      lastPayload = { ldc: ldc, connect: res[1], cdk: res[2], ts: Date.now() };
       return lastPayload;
     });
     return fetching;
@@ -284,7 +281,7 @@
 
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'ldplus-request-data') return; // 沙箱 window 与页面 window 非同一对象，只能校验 origin
-    fetchAll(!!e.data.force).then(function (payload) {
+    fetchAll().then(function (payload) {
       try { localStorage.setItem('ldplus-data-cache', JSON.stringify(payload)); } catch (err) {}
       (unsafeWindow || window).postMessage({ type: 'ldplus-data', payload: payload }, location.origin);
     });

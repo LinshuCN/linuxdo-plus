@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.13
+// @version      7.1.0
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -21,90 +21,48 @@ document.documentElement.append(
   Object.assign(document.createElement('style'), {
     textContent: `
       :is([data-section-name=categories],[data-section-name=tags],
-          [data-section-name^=chat-]),.user-menu .menu-tabs-container { display:none!important }
-      .user-menu.sb-notif .menu-tabs-container{display:flex!important}
-      /* 通知下拉只留通知相关页签：删收藏、个人资料（顶栏独立书签/头像按钮不动，
-         头像模式不带 sb-notif，程序点击 profile 页签不受影响） */
-      .user-menu.sb-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
+          [data-section-name^=chat-]),
+      .user-menu:not(#ldplus-panel) .menu-tabs-container { display:none!important }
+      .user-menu.ldplus-notif .menu-tabs-container{display:flex!important}
+      /* 通知下拉只留通知相关页签：删收藏、个人资料 */
+      .user-menu.ldplus-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
         {display:none!important}
-            #ldsp-panel{display:none!important}
-            /* 弹出位置/动画用原生 .menu-panel.drop-down：absolute、
-               top:100%、right:5px（相对页眉 .panel），float-down 250ms。
-               这里只定宽度，不覆盖定位 */
-            #ldplus-panel{width:372px;max-width:calc(100vw - 1rem);
-              height:auto!important;min-height:0!important;
-              overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
-              display:flex!important;flex-direction:row!important;align-items:stretch!important}
-            #ldplus-panel[hidden]{display:none!important}
-            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:0;overflow-y:auto;overflow-x:hidden;
-              max-height:calc(100dvh - var(--header-offset,4rem) - 1em)}
-            /* 侧栏照原生 .user-menu.revamped .tabs-list 参数：
-               按钮 padding .375em、圆角 0；图标 padding .5em、圆角
-               var(--d-border-radius)、色 var(--primary-medium)；选中只染
-               图标底色块，悬停只染图标底 var(--d-hover) */
-            .ldplus-rail{order:2;flex:none;margin-left:auto;align-self:stretch;
-              border-left:1px solid var(--content-border-color);
-              display:flex;flex-direction:column}
-            .ldplus-tab{display:flex;border:0;border-radius:0;background:transparent;
-              padding:.375em;cursor:pointer;font-size:1rem}
-            .ldplus-tab svg{box-sizing:content-box;width:1em;height:1em;
-              padding:.5em;border-radius:var(--d-border-radius);
-              color:var(--primary-medium)}
-            .ldplus-tab.on svg{color:var(--d-sidebar-active-color);
-              background-color:var(--d-sidebar-active-background)}
-            .ldplus-tab:not(.on):hover svg{background-color:var(--d-hover)}
-            /* 收藏列表：原生 quick-access 行语言（整行悬停、头像+标题） */
-            .ldplus-bm{display:flex;align-items:center;padding:.5em 1rem;
-              color:var(--primary)!important;text-decoration:none!important}
-            .ldplus-bm:hover{background-color:var(--d-hover)}
-            .ldplus-bm img{border-radius:50%;flex:none;width:2em;height:2em;
-              margin:.3em 1em auto 0}
-            .ldplus-bm-u{font-weight:bold;color:var(--primary)}
-            .ldplus-bm-t{color:var(--primary);overflow-wrap:break-word}
-            /* 原生 .show-all：整宽底条 */
-            .ldplus-showall{display:flex;justify-content:center;align-items:center;
-              min-height:30px;color:var(--primary-med-or-secondary-high)!important;
-              background:var(--blend-primary-secondary-5);text-decoration:none!important}
-            .ldplus-showall:hover{color:var(--primary)!important;
-              background:var(--primary-low)}
-            .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
-            .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
-            .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em;box-sizing:border-box}
-            #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
-              background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
-              text-decoration:none!important;border-radius:var(--d-border-radius);padding:.45em .55em;font-size:var(--font-down-1);
-              display:flex;align-items:center;justify-content:center;gap:.32em;
-              white-space:nowrap;overflow:hidden;line-height:1.35}
-            #ldplus-panel .ldplus-score:hover{background:var(--d-hover)!important;
-              color:var(--primary)!important;text-decoration:none!important}
-            .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
-            .ldplus-table{width:100%;border-collapse:collapse}
-            .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
-              font-size:var(--font-down-1);padding:.5em 1rem;
-              border-top:1px solid var(--content-border-color);
-              border-bottom:1px solid var(--content-border-color)}
-            .ldplus-table td{padding:.5em 1rem}
-            .ldplus-table tr:hover td{background-color:var(--d-hover)}
-            .ldplus-table .num{text-align:right;font-variant-numeric:tabular-nums}
-            .ldplus-empty,.ldplus-note{padding:.6em 1rem;color:var(--primary-medium);
-              font-size:var(--font-down-1)}
-            .ldplus-warn{margin:.6em 1rem .2em;padding:.5em .7em;
-              background:var(--highlight-low,var(--d-hover));color:var(--primary);
-              border-left:3px solid var(--highlight,var(--tertiary));
-              border-radius:var(--d-border-radius);font-size:var(--font-down-1);line-height:1.5}
-            .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .7em;
-              color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
+      #ldsp-panel{display:none!important}
+      /* 面板直接用原生 user-menu revamped 结构，站点 CSS 渲染侧栏/列表，
+         这里只补原生没有的部分：内容滚动、三卡片、要求表 */
+      #ldplus-panel[hidden]{display:none!important}
+      #ldplus-panel .quick-access-panel{overflow-y:auto}
+      #ldplus-panel .quick-access-panel ul{max-height:none;overflow:visible}
+      .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
+      .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
+      .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
+      #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;justify-content:center;
+        gap:.32em;white-space:nowrap;overflow:hidden;font-size:var(--font-down-1)}
+      .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
+      .ldplus-table{width:100%;border-collapse:collapse}
+      .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
+        font-size:var(--font-down-1);padding:.5em 1rem;
+        border-top:1px solid var(--content-border-color);
+        border-bottom:1px solid var(--content-border-color)}
+      .ldplus-table td{padding:.5em 1rem}
+      .ldplus-table tr:hover td{background-color:var(--d-hover)}
+      .ldplus-table .num{text-align:right;font-variant-numeric:tabular-nums}
+      .ldplus-empty{padding:.6em 1rem;color:var(--primary-medium);
+        font-size:var(--font-down-1)}
+      .ldplus-warn{margin:.6em 1rem .2em;padding:.5em .7em;
+        background:var(--highlight-low,var(--d-hover));color:var(--primary);
+        border-left:3px solid var(--highlight,var(--tertiary));
+        border-radius:var(--d-border-radius);font-size:var(--font-down-1);line-height:1.5}
+      .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .7em;
+        color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
       .d-header .home-logo-wrapper-outlet{transform:translateX(-2.7rem)}
-      .sb-logo{display:flex;align-items:center;gap:.5rem}
-      .sb-logo img{height:2.4rem;width:2.4rem;object-fit:cover;object-position:left center}
-      .sb-logo span{font-size:1.65rem;line-height:1;font-weight:700;color:var(--primary);white-space:nowrap}
-
-
-
-      .sb-handle{flex:none;padding:0 6px 0 2px;opacity:.45;user-select:none;
+      .ldplus-logo{display:flex;align-items:center;gap:.5rem}
+      .ldplus-logo img{height:2.4rem;width:2.4rem;object-fit:cover;object-position:left center}
+      .ldplus-logo span{font-size:1.65rem;line-height:1;font-weight:700;color:var(--primary);white-space:nowrap}
+      .ldplus-handle{flex:none;padding:0 6px 0 2px;opacity:.45;user-select:none;
         display:flex;align-items:center}
-      .sb-handle:hover{opacity:1}
+      .ldplus-handle:hover{opacity:1}
       .sidebar-section-header-wrapper .sidebar-section-header-caret{
         cursor:pointer;flex:none;padding:0 4px;display:flex;align-items:center}
     `,
@@ -173,10 +131,10 @@ const applyDomOrder = () => {
 const setup = () => {
   for (const el of sections()) {
     const wrapper = el.querySelector('.sidebar-section-header-wrapper');
-    if (!wrapper || wrapper.dataset.sb) continue;
-    wrapper.dataset.sb = '1';
+    if (!wrapper || wrapper.dataset.ldplus) continue;
+    wrapper.dataset.ldplus = '1';
     const handle = document.createElement('span');
-    handle.className = 'sb-handle';
+    handle.className = 'ldplus-handle';
     handle.title = '拖动排序';
     handle.innerHTML =
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" ' +
@@ -194,10 +152,10 @@ const setup = () => {
   applyDomOrder();
   setupHeader();
   const logo = document.getElementById('site-logo');
-  if (logo && !logo.dataset.sb) {
-    logo.dataset.sb = '1';
+  if (logo && !logo.dataset.ldplus) {
+    logo.dataset.ldplus = '1';
     const wrap = document.createElement('span');
-    wrap.className = 'sb-logo';
+    wrap.className = 'ldplus-logo';
     const img = document.createElement('img');
     img.src = logo.currentSrc || logo.src;
     img.alt = 'LINUX DO';
@@ -206,9 +164,9 @@ const setup = () => {
     wrap.append(img, text);
     (logo.closest('picture') ?? logo).replaceWith(wrap);
   }
-  const menu = document.querySelector('.user-menu');
+  const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
   if (menu && notifMode) {
-    menu.classList.add('sb-notif');
+    menu.classList.add('ldplus-notif');
   } else if (menu && menu.dataset.tabId !== 'profile') {
     document.getElementById('user-menu-button-profile')?.click();
   }
@@ -218,7 +176,7 @@ const setup = () => {
 // 事件委托：一套监听管全部版块，不逐个绑
 const sectionOf = (e) => e.target.closest?.('.sidebar-custom-sections .sidebar-section-wrapper');
 document.addEventListener('mousedown', (e) => {
-  const el = e.target.closest?.('.sb-handle') && sectionOf(e);
+  const el = e.target.closest?.('.ldplus-handle') && sectionOf(e);
   if (el) el.draggable = true;
 });
 document.addEventListener('mouseup', () => {
@@ -245,13 +203,13 @@ document.addEventListener('dragover', (e) => {
   const above = e.clientY < r.top + r.height / 2;
   sections().forEach((s) => s.classList.remove('--drag-above', '--drag-below'));
   el.classList.add(above ? '--drag-above' : '--drag-below');
-  el.dataset.sbAbove = above ? '1' : '';
+  el.dataset.ldplusAbove = above ? '1' : '';
 });
 document.addEventListener('drop', (e) => {
   const el = sectionOf(e);
   if (!dragging || !el || el === dragging) return;
   e.preventDefault();
-  el.parentNode.insertBefore(dragging, el.dataset.sbAbove ? el : el.nextSibling);
+  el.parentNode.insertBefore(dragging, el.dataset.ldplusAbove ? el : el.nextSibling);
   saveOrder();
 });
 document.addEventListener('dragend', () => {
@@ -263,10 +221,29 @@ document.addEventListener('dragend', () => {
 });
 
 let timer;
-new MutationObserver(() => {
+const scheduleSetup = () => {
   clearTimeout(timer);
   timer = setTimeout(setup, 50);
-}).observe(document.documentElement, { childList: true, subtree: true });
+};
+// 收窄观察范围：侧边栏 + 页眉；容器还没出现时先盯 body，
+// 出现后切换，避免 Ember 重渲染漏掉手柄/顶栏按钮恢复
+let observing = null;
+const observer = new MutationObserver(() => {
+  scheduleSetup();
+  watchRoots();
+});
+const watchRoots = () => {
+  const roots = [document.querySelector('.sidebar-wrapper, .sidebar-sections'),
+    document.querySelector('.d-header')].filter(Boolean);
+  const key = roots.length === 2 ? roots : [document.body];
+  if (observing && observing.length === key.length &&
+      observing.every((el, i) => el === key[i])) return;
+  observing = key;
+  observer.disconnect();
+  key.forEach((el) => observer.observe(el, { childList: true, subtree: true }));
+};
+watchRoots();
+scheduleSetup();
 
 // ---- 顶栏与头像小窗 ----
 // 头像小窗保留：点头像打开直接是个人资料页，右侧标签竖列隐藏。
@@ -277,8 +254,8 @@ let notifMode = false; // 铃铛打开小窗时为 true：显示标签竖列、�
 const setupHeader = () => {
   const icons = document.querySelector('.d-header-icons');
   const avatarLi = document.getElementById('current-user');
-  if (!icons || !avatarLi || !username || icons.dataset.sbHeader) return;
-  icons.dataset.sbHeader = '1';
+  if (!icons || !avatarLi || !username || icons.dataset.ldplusHeader) return;
+  icons.dataset.ldplusHeader = '1';
   // 发帖：顶栏最左，点击转发给侧边栏原新建话题按钮（编辑器行为不变）
   const postLi = document.createElement('li');
   postLi.className = 'header-dropdown-toggle';
@@ -306,10 +283,10 @@ const setupHeader = () => {
   // 菜单开着且在个人资料模式时点铃铛，原地切通知模式，不关菜单。
   let closePanel = () => {};
   notifLi.querySelector('button').addEventListener('click', () => {
-    const menu = document.querySelector('.user-menu');
-    if (menu && !menu.classList.contains('sb-notif')) {
+    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+    if (menu && !menu.classList.contains('ldplus-notif')) {
       notifMode = true;
-      menu.classList.add('sb-notif');
+      menu.classList.add('ldplus-notif');
       document.getElementById('user-menu-button-all-notifications')?.click();
     } else {
       notifMode = !menu;
@@ -320,26 +297,26 @@ const setupHeader = () => {
   // 其余情况交给原生 toggle（开/关）。capture 抢在 Ember 处理前。
   avatarLi.addEventListener('click', (e) => {
     closePanel();
-    const menu = document.querySelector('.user-menu');
-    if (menu && menu.classList.contains('sb-notif')) {
+    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+    if (menu && menu.classList.contains('ldplus-notif')) {
       e.preventDefault();
       e.stopPropagation();
       notifMode = false;
-      menu.classList.remove('sb-notif');
+      menu.classList.remove('ldplus-notif');
       document.getElementById('user-menu-button-profile')?.click();
     }
   }, true);
   icons.insertBefore(notifLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
   // 等级面板（自有数据层）：数据来自加载器跨域服务（LDC/CDK/Connect）
   // + 本站 summary/leaderboard 接口，不再读 LDStatus 的 DOM。
-  const ldspLi = document.createElement('li');
-  ldspLi.className = 'header-dropdown-toggle';
-  ldspLi.innerHTML =
+  const panelLi = document.createElement('li');
+  panelLi.className = 'header-dropdown-toggle';
+  panelLi.innerHTML =
     '<button class="btn no-text btn-icon icon btn-flat" title="等级与积分" aria-label="等级与积分" type="button">' +
     '<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ' +
     'aria-hidden="true"><use href="#chart-line"/></svg></button>';
   const panel = document.createElement('div');
-  panel.className = 'menu-panel drop-down';
+  panel.className = 'menu-panel drop-down user-menu revamped show-avatars';
   panel.id = 'ldplus-panel';
   panel.hidden = true;
   // 挂进页眉 .panel，原生 drop-down 定位（top:100%/right:5px）才对齐按钮行
@@ -352,7 +329,7 @@ const setupHeader = () => {
   };
 
   // 数据状态：先读加载器写的缓存即时渲染，再请求新鲜数据
-  let ext = null;      // 加载器回传 {ldc, ldcDaily, connect, cdk, ts}
+  let ext = null;      // 加载器回传 {ldc, connect, cdk, ts}
   let extAsked = 0;    // 上次请求时间；旧加载器不回传时据此显示提示
   let summary = null;  // /u/<u>/summary.json 的 user_summary
   let bookmarks = null; // 收藏列表（原生 user-menu-bookmarks 接口）
@@ -364,13 +341,14 @@ const setupHeader = () => {
       if (!panel.hidden) render();
     }
   });
-  const requestExt = (force) => {
+  const requestExt = () => {
     extAsked = Date.now();
-    window.postMessage({ type: 'ldplus-request-data', force: !!force }, location.origin);
+    window.postMessage({ type: 'ldplus-request-data' }, location.origin);
     setTimeout(() => { if (!panel.hidden) render(); }, 13000);
   };
-  // trust_level 多来源：preload currentUser / Discourse 全局 / session / summary
+  // trust_level 两路：preload currentUser（实机命中）+ summary 兜底
   let trustLevel = null;
+  let pageLevel; // undefined=未解析，null=解析无值
   const pickLevel = (...vals) => {
     for (const v of vals) {
       const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v;
@@ -379,47 +357,41 @@ const setupHeader = () => {
     return null;
   };
   const levelFromPage = () => {
+    if (pageLevel !== undefined) return pageLevel;
+    pageLevel = null;
     try {
       const el = document.getElementById('data-preloaded');
       const pre = JSON.parse(el?.dataset?.preloaded ?? '{}');
       const cu = typeof pre.currentUser === 'string'
         ? JSON.parse(pre.currentUser) : pre.currentUser;
-      const n = pickLevel(cu?.trust_level, cu?.trustLevel);
-      if (n !== null) return n;
+      pageLevel = pickLevel(cu?.trust_level, cu?.trustLevel);
     } catch {}
-    try {
-      const cu = window.Discourse?.User?.current?.() ?? window.Discourse?.currentUser;
-      return pickLevel(cu?.trust_level, cu?.trustLevel, cu?.get?.('trust_level'));
-    } catch { return null; }
+    return pageLevel;
   };
+  let summaryAt = 0;
   const fetchSummary = async () => {
+    if (summary && Date.now() - summaryAt < 5 * 60 * 1000) return;
     trustLevel ??= levelFromPage();
     try {
-      const [r, rs] = await Promise.all([
-        fetch0(`/u/${encodeURIComponent(username)}/summary.json`, { credentials: 'include' }),
-        trustLevel === null
-          ? fetch0('/session/current.json', { credentials: 'include' }).catch(() => null)
-          : Promise.resolve(null),
-      ]);
-      if (rs?.ok) {
-        const js = await rs.json().catch(() => null);
-        trustLevel ??= pickLevel(js?.current_user?.trust_level, js?.currentUser?.trust_level);
-      }
+      const r = await fetch0(`/u/${encodeURIComponent(username)}/summary.json`,
+        { credentials: 'include' });
       if (r.ok) {
         const j = await r.json();
         if (j.user_summary) {
           trustLevel ??= pickLevel(j.user?.trust_level, j.users?.[0]?.trust_level,
             j.user_summary.trust_level, j.user_summary.trustLevel);
           summary = { ...j.user_summary, trust_level: trustLevel ?? undefined };
+          summaryAt = Date.now();
         }
       }
     } catch {}
-    trustLevel ??= levelFromPage();
     if (!panel.hidden) render();
   };
   // 收藏：照搬原生 user-menu 书签页签数据源
   // GET /u/<u>/user-menu-bookmarks -> {notifications:[提醒], bookmarks:[收藏]}
+  let bookmarksAt = 0;
   const fetchBookmarks = async () => {
+    if (bookmarks && Date.now() - bookmarksAt < 5 * 60 * 1000) return;
     try {
       const r = await fetch0(`/u/${encodeURIComponent(username)}/user-menu-bookmarks.json`,
         { credentials: 'include' });
@@ -435,6 +407,7 @@ const setupHeader = () => {
             user: x.user?.username, avatar: x.user?.avatar_template,
           })),
         ].filter((x) => x.title && x.url);
+        bookmarksAt = Date.now();
       } else bookmarks = [];
     } catch { bookmarks = []; }
     if (!panel.hidden) render();
@@ -461,10 +434,8 @@ const setupHeader = () => {
     const c = ext?.connect;
     const level = pickLevel(c?.level, summary?.trust_level, trustLevel, levelFromPage());
     const target = c?.target ?? (level !== null && level < 4 ? level + 1 : null);
-    const { items, partial } = reqItems();
-    const pct = items.length
-      ? Math.round((items.filter((i) => i.met).length / items.length) * 100) : null;
-    return { level, target, pct, partial };
+    const { partial } = reqItems();
+    return { level, target, partial };
   };
   const readingText = () => {
     const s = summary?.time_read;
@@ -481,7 +452,7 @@ const setupHeader = () => {
     const errText = (e) => e === 'auth' ? '未登录' : e ? '未连接' : (stale ? '未连接' : '…');
     // 点击只是打开对应站点（已登录直接进，未登录在那边登录），不触发授权/数据请求
     const cell = (icon, label, val, href) =>
-      `<a class="ldplus-score" href="${href}" target="_blank" rel="noopener">` +
+      `<a class="btn ldplus-score" href="${href}" target="_blank" rel="noopener">` +
       `<span>${icon} ${label}</span>` + (val ? `<b>${val}</b>` : '') + '</a>';
     return '<div class="ldplus-scores">' +
       cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : errText(ext?.ldc?.error),
@@ -510,18 +481,21 @@ const setupHeader = () => {
   const bookmarksHtml = () => {
     if (!bookmarks) return '<div class="ldplus-empty">加载中…</div>';
     if (!bookmarks.length) return '<div class="ldplus-empty">暂无收藏</div>';
-    return bookmarks.map((x) =>
-      `<a class="ldplus-bm" href="${esc(x.url)}">` +
-      (x.avatar ? `<img src="${esc(x.avatar.replace('{size}', '64'))}">` : '') +
-      '<span>' + (x.user ? `<div class="ldplus-bm-u">${esc(x.user)}</div>` : '') +
-      `<div class="ldplus-bm-t">${esc(x.title)}</div></span></a>`).join('');
+    // 原生 quick-access 结构：ul>li.bookmark>a，站点 CSS 渲染行样式
+    return '<ul>' + bookmarks.map((x) =>
+      `<li class="bookmark"><a href="${esc(x.url)}">` +
+      (x.avatar
+        ? `<span class="icon-avatar"><img class="avatar" src="${esc(x.avatar.replace('{size}', '64'))}"></span>`
+        : '') +
+      '<div>' + (x.user ? `<span class="item-label">${esc(x.user)}</span>` : '') +
+      `<span class="item-description">${esc(x.title)}</span></div></a></li>`).join('') + '</ul>';
   };
 
   const TABS = [
     ['reqs', '要求', 'list'], ['bookmarks', '收藏', 'bookmark'],
   ];
   const render = () => {
-    const { level, target, pct, partial } = levelInfo();
+    const { level, target } = levelInfo();
     const avatar = document.querySelector('#current-user img.avatar')?.src ?? '';
     const sub = [
       level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
@@ -531,12 +505,13 @@ const setupHeader = () => {
     const updated = ext?.ts
       ? `更新于 ${new Date(ext.ts).toTimeString().slice(0, 5)}` : '';
     panel.innerHTML =
-      '<div class="ldplus-main">' +
+      '<div class="panel-body"><div class="panel-body-contents">' +
+      '<div class="quick-access-panel">' +
       (tab === 'bookmarks'
-        // 收藏页就用原生收藏页：只有原生书签列表 + 原生 show-all 底条，
-        // 不叠头部/卡片/更新时间
+        // 收藏页就用原生收藏页：只有原生书签列表 + 原生 show-all 底条
         ? body +
-          `<a class="ldplus-showall" href="/u/${encodeURIComponent(username)}/activity/bookmarks">查看全部收藏</a>`
+          '<div class="panel-body-bottom"><div class="show-all">' +
+          `<button class="btn" type="button" data-showall>查看全部收藏</button></div></div>`
         : '<div class="ldplus-hd">' +
           (avatar ? `<img class="avatar" width="36" height="36" src="${esc(avatar)}">` : '') +
           `<div><b>${esc(username)}</b><div class="ldplus-sub">${esc(sub)}</div></div></div>` +
@@ -544,23 +519,26 @@ const setupHeader = () => {
           `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
           '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a></div>') +
       '</div>' +
-      '<div class="ldplus-rail">' +
+      '<div class="menu-tabs-container"><div class="tabs-list">' +
       TABS.map(([id, label, icon]) =>
-        `<button class="ldplus-tab${tab === id ? ' on' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
+        `<button class="btn${tab === id ? ' active' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
         `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
       ).join('') +
-      '</div>';
+      '</div></div></div></div>';
+    panel.querySelector('[data-showall]')?.addEventListener('click', () => {
+      location.href = `/u/${encodeURIComponent(username)}/activity/bookmarks`;
+    });
     panel.querySelectorAll('[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         tab = b.dataset.tab;
-        if (tab === 'bookmarks' && !bookmarks) fetchBookmarks();
+        if (tab === 'bookmarks') fetchBookmarks();
         render();
       }));
   };
 
   const setPanel = (open) => {
     panel.hidden = !open;
-    ldspLi.classList.toggle('active', open);
+    panelLi.classList.toggle('active', open);
     if (open) {
       render();
       requestExt();
@@ -568,12 +546,12 @@ const setupHeader = () => {
     }
   };
   closePanel = () => { if (!panel.hidden) setPanel(false); };
-  ldspLi.querySelector('button').addEventListener('click', (e) => {
+  panelLi.querySelector('button').addEventListener('click', (e) => {
     e.stopPropagation();
     if (!panel.hidden) { setPanel(false); return; }
     // 原生菜单靠 pointerdown 外部关闭已先关；万一还开着，显式关掉再开面板，
     // 一次点击完成切换，不出现先关后开要点的两段式。
-    if (document.querySelector('.user-menu')) {
+    if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
       notifMode = false;
       document.getElementById('toggle-current-user')?.click();
     }
@@ -582,12 +560,12 @@ const setupHeader = () => {
   // 照搬原生 d-close-on-click-outside：pointerdown 阶段关闭，
   // 这样点其他顶栏按钮时面板先关、按钮 click 随即开新下拉，一次完成。
   document.addEventListener('pointerdown', (e) => {
-    if (!panel.hidden && !panel.contains(e.target) && !ldspLi.contains(e.target)) {
+    if (!panel.hidden && !panel.contains(e.target) && !panelLi.contains(e.target)) {
       setPanel(false);
     }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePanel();
   });
-  icons.insertBefore(ldspLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
+  icons.insertBefore(panelLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
 };
