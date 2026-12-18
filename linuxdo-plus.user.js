@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.3
+// @version      7.5.4
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -49,7 +49,9 @@ document.documentElement.append(
       html body .chat-drawer-outlet-container .chat-drawer{
         width:min(364px,calc(100vw - 10px))!important;
         height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
-        flex:none!important;animation:float-down 250ms ease}
+        flex:none!important;animation:float-down 250ms ease forwards}
+      @media (prefers-reduced-motion:reduce){
+        html body .chat-drawer-outlet-container .chat-drawer{animation-duration:0s}}
       .chat-drawer.is-collapsed{height:auto!important}
       /* 外壳同 .menu-panel 的变量（抽屉原只有上两角大圆角、无底边） */
       .chat-drawer .chat-drawer-container{background:var(--secondary);
@@ -67,11 +69,10 @@ document.documentElement.append(
       .chat-drawer .c-footer{grid-area:rail;flex-direction:column;
         justify-content:flex-start!important;gap:0;padding:0;position:static;
         border-top:none;border-left:1px solid var(--content-border-color)}
-      .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;
-        height:auto!important;padding:.375em!important;font-size:1em}
+      .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;height:auto!important}
+      .chat-drawer .c-footer .c-footer__item .d-icon{font-size:1em}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
-      .chat-drawer .c-footer .c-unread-indicator{position:absolute;
-        right:6px;top:6px;left:auto;margin:0}
+      .chat-drawer .c-footer .c-unread-indicator{left:auto;margin-left:0}
       /* 用户删改项：列表顶部横条、频道/私信标题行、最小化/最大化/关闭、
          拖拽手柄；会话头部左返回头像、右钮靠右是原生布局，不写规则 */
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container:not(:has(input)),
@@ -79,9 +80,6 @@ document.documentElement.append(
       .chat-drawer :is(.c-navbar__toggle-drawer-button,.c-navbar__full-page-button,
         .c-navbar__close-drawer-button,.c-navbar__open-drawer-button),
       .chat-drawer .chat-drawer-resizer{display:none!important}
-      /* 频道行同原生下拉行：悬停 --d-hover、无行间线 */
-      .chat-drawer .chat-channel-row{border-bottom:none!important}
-      .chat-drawer .chat-channel-row:hover{background:var(--d-hover)}
       .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
@@ -92,7 +90,7 @@ document.documentElement.append(
         padding:.45em .55em;font-size:var(--font-down-1);
         display:flex;align-items:center;justify-content:center;gap:.32em;
         white-space:nowrap;overflow:hidden;line-height:1.35}
-      #ldplus-panel .ldplus-score:hover{background:var(--d-hover)!important;
+      #ldplus-panel .ldplus-score:is(:hover,:focus-visible){background:var(--d-hover)!important;
         color:var(--primary)!important;text-decoration:none!important}
       .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
       .ldplus-table{width:100%;border-collapse:collapse}
@@ -223,6 +221,8 @@ const setup = () => {
     (logo.closest('picture') ?? logo).replaceWith(wrap);
   }
   const menu = document.querySelector('.d-header .user-menu:not(#ldplus-panel)');
+  headerEls?.notifLi.classList.toggle('active',
+    !!menu?.classList.contains('ldplus-notif'));
   if (menu && notifMode) {
     menu.classList.add('ldplus-notif');
   } else if (menu && menu.dataset.tabId !== 'profile') {
@@ -690,7 +690,7 @@ const setupHeader = () => {
       '<div class="panel-body"><div class="panel-body-contents">' +
       '<div class="menu-tabs-container"><div class="tabs-list">' +
       TABS.map(([id, label, icon]) =>
-        `<button class="btn${tab === id ? ' active' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
+        `<button class="btn btn-flat btn-icon no-text user-menu-tab${tab === id ? ' active' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
         `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
       ).join('') +
       '</div></div>' +
