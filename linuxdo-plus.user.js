@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.4.1
+// @version      7.4.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -76,18 +76,23 @@ document.documentElement.append(
          .chat-channel-divider（channels-list-public/direct 的分组标题行，
          含筛选/选项按钮）；频道/私信/话题串列表一并隐藏，
          搜索页输入条不在此列、保留 */
-      .chat-drawer .chat-channel-divider{display:none!important}
+      html body .chat-drawer .channels-list-container .chat-channel-divider,
+      html body .chat-drawer .chat-channel-divider.public-channels-section,
+      html body .chat-drawer .chat-channel-divider.direct-message-channels-section,
+      html body .chat-drawer .chat-channel-divider.starred-channels-section
+        {display:none!important}
       /* 输入区底距同原生下拉 panel-body-bottom 的 .75em；输入框边框/圆角
          本就是原生 chat-composer 规格（--d-chat-input-*），不动 */
       .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
       .chat-drawer .chat-drawer-resizer{display:none!important}
-      /* 会话/列表头部：删最小化(toggle)/最大化(full-page)/关闭(close/open-drawer)，
-         其余（返回/频道名/⋮等）整体右挪对齐右端 */
+      /* 会话头部：返回+头像/频道名留在左边不动（原生布局）；
+         只删右边按钮组里的最小化(toggle)/最大化(full-page)/关闭(close/open-drawer)，
+         其余右按钮靠右对齐（actions 原生 margin-left:auto 保留） */
       .chat-drawer :is(.c-navbar__toggle-drawer-button,.c-navbar__full-page-button,
         .c-navbar__close-drawer-button,.c-navbar__open-drawer-button)
         {display:none!important}
-      .chat-drawer .c-navbar{justify-content:flex-end}
-      .chat-drawer .c-navbar__actions{margin-left:0}
+      .chat-drawer .c-navbar{justify-content:flex-start}
+      .chat-drawer .c-navbar__actions{margin-left:auto}
       /* 底栏改侧栏：原生 .c-footer 是频道/私信/话题串/搜索页签导航
          （chat-footer.gjs），原在列表路由底部横排。改 grid 让它落右侧竖排，
          图标列规格同原生 tabs-list（只留图标、选中底色块），内容区在左。
