@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      6.3.4
+// @version      6.3.5
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/LDStatus 原生化呈现
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -27,8 +27,8 @@ document.documentElement.append(
             #ldsp-menu .quick-access-panel{display:block}
             #ldsp-menu ul{height:auto!important;flex:none!important}
             #ldsp-menu .nav-pills{display:flex!important;flex-direction:row!important}
-            #ldsp-menu .nav-pills li{flex:1}
-            #ldsp-menu .nav-pills a{justify-content:center;text-align:center}
+            #ldsp-menu .nav-pills li{flex:1;min-width:0}
+            #ldsp-menu .nav-pills a{justify-content:center;text-align:center;padding:.5em .2em;white-space:nowrap}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
       .d-header .home-logo-wrapper-outlet{transform:translateX(-2.7rem)}
       .sb-logo{display:flex;align-items:center;gap:.5rem}
