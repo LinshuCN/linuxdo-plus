@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.3.1
+// @version      7.3.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -67,15 +67,21 @@ document.documentElement.append(
         grid-template:"nav nav" auto "content rail" 1fr / 1fr auto;height:100%}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;min-width:0}
+      /* 侧栏规格同原生 tabs-list：窄列约44px、无整列背景，
+         选中/悬停只染图标小底色块，不染整钮（否则成大竖条） */
       .chat-drawer .c-footer{grid-area:rail;display:flex!important;flex-direction:column;
-        align-items:center;gap:0;padding:.375em;border-left:1px solid var(--content-border-color);
-        background:var(--secondary)}
-      .chat-drawer .c-footer .c-footer__item{padding:.5em!important;border-radius:var(--d-border-radius);
-        color:var(--primary-medium)}
+        align-items:center;gap:0;width:44px;box-sizing:border-box;padding:0;
+        border-left:1px solid var(--content-border-color);background:transparent}
+      .chat-drawer .c-footer .c-footer__item{flex:none;width:auto;height:auto;
+        padding:.375em!important;border-radius:0;color:var(--primary-medium);
+        background:transparent!important}
+      .chat-drawer .c-footer .c-footer__item .d-icon{padding:.5em;
+        border-radius:var(--d-border-radius);box-sizing:content-box}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
-      .chat-drawer .c-footer .c-footer__item.--active{color:var(--d-sidebar-active-color);
+      .chat-drawer .c-footer .c-footer__item.--active{color:var(--d-sidebar-active-color)}
+      .chat-drawer .c-footer .c-footer__item.--active .d-icon{
         background:var(--d-sidebar-active-background)}
-      .chat-drawer .c-footer .c-footer__item:hover{background:var(--d-hover)}
+      .chat-drawer .c-footer .c-footer__item:hover .d-icon{background:var(--d-hover)}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
       .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
