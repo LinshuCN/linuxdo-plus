@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.3
+// @version      7.0.4
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -46,11 +46,12 @@ document.documentElement.append(
             .ldplus-scores{display:flex;gap:6px;padding:0 1rem .6em;box-sizing:border-box}
             #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
               background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
-              text-decoration:none!important;border-radius:4px;padding:.45em .6em;
-              overflow-wrap:anywhere;line-height:1.35}
+              text-decoration:none!important;border-radius:4px;padding:.45em .4em;
+              display:flex;align-items:center;justify-content:center;gap:.45em;
+              white-space:nowrap;overflow:hidden;line-height:1.35}
             #ldplus-panel .ldplus-score:hover{background:var(--hover,#e9e9e9)!important;
               color:var(--primary)!important;text-decoration:none!important}
-            .ldplus-score b{float:right;font-variant-numeric:tabular-nums;margin-left:.4em}
+            .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
             .ldplus-table{width:100%;border-collapse:collapse}
             .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
               font-size:var(--font-down-1);padding:.45em 1rem;
@@ -420,15 +421,16 @@ const setupHeader = () => {
     const ldc = ext?.ldc?.available_balance;
     const cdk = ext?.cdk?.user?.score;
     const stale = !ext && extAsked && Date.now() - extAsked > 12000;
+    // 点击只是打开对应站点（已登录直接进，未登录在那边登录），不触发授权/数据请求
     const cell = (icon, label, val, href) =>
       `<a class="ldplus-score" href="${href}" target="_blank" rel="noopener">` +
-      `${icon} ${label}<b>${val}</b></a>`;
+      `<span>${icon} ${label}</span>` + (val ? `<b>${val}</b>` : '') + '</a>';
     return '<div class="ldplus-scores">' +
-      cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : (stale ? '需新版加载器' : '…'),
+      cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : (stale ? '未连接' : '…'),
         'https://credit.linux.do/home') +
-      cell('🎁', 'CDK', cdk !== undefined ? fmt(cdk) : (stale ? '需新版加载器' : '…'),
+      cell('🎁', 'CDK', cdk !== undefined ? fmt(cdk) : (stale ? '未连接' : '…'),
         'https://cdk.linux.do/') +
-      cell('🛒', '士多', '›', 'https://ldcstore.com/') +
+      cell('🛒', '士多', '', 'https://ldcstore.com/') +
       '</div>';
   };
 
