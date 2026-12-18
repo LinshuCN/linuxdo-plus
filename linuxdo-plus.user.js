@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.4.0
+// @version      7.4.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -72,8 +72,11 @@ document.documentElement.append(
          分组标题去掉抽屉版 1.5rem 大上距，回到 common 版 .5rem 1rem。 */
       .chat-drawer .channels-list-container .chat-channel-row{border-bottom:none!important}
       .chat-drawer .channels-list-container .chat-channel-row:hover{background:var(--d-hover)}
-      .chat-drawer .channels-list-container .chat-channel-divider{
-        padding:.5rem 1rem!important;font-size:var(--font-down-1)}
+      /* 列表标题行去掉：「频道 ⋮」不在 navbar 里，而是列表组件内的
+         .chat-channel-divider（channels-list-public/direct 的分组标题行，
+         含筛选/选项按钮）；频道/私信/话题串列表一并隐藏，
+         搜索页输入条不在此列、保留 */
+      .chat-drawer .chat-channel-divider{display:none!important}
       /* 输入区底距同原生下拉 panel-body-bottom 的 .75em；输入框边框/圆角
          本就是原生 chat-composer 规格（--d-chat-input-*），不动 */
       .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
@@ -264,6 +267,7 @@ const setup = () => {
   }
   applyDomOrder();
   setupHeader();
+  ensureHeaderOrder();
   const logo = document.getElementById('site-logo');
   if (logo && !logo.dataset.ldplus) {
     logo.dataset.ldplus = '1';
@@ -364,6 +368,40 @@ scheduleSetup();
 // 顺序：发帖 搜索 聊天 通知 等级 头像（沟通类相邻、等级贴头像）。收藏在等级面板侧栏。
 let username = null;
 let notifMode = false; // 铃铛打开小窗时为 true：显示标签竖列、不跳个人资料页
+let headerEls = null; // {postLi, notifLi, panelLi, closeOthers}
+let ownSearchLi = null;
+// 顶栏顺序 发帖→搜索→聊天→通知→等级→头像，每次 setup 都校准：
+// 原生搜索钮受 searchExperience/欢迎横幅搜索框在视口内等条件控制
+// （header/icons.gjs showSearchButton），会整颗不渲染；缺席时补一颗
+// 同款按钮触发原生搜索（header:keyboard-trigger），原生回来就撤掉自补的。
+const ensureHeaderOrder = () => {
+  const icons = document.querySelector('.d-header-icons');
+  const avatarLi = document.getElementById('current-user');
+  if (!icons || !avatarLi || !headerEls?.postLi.isConnected) return;
+  const nativeSearch = icons.querySelector('.search-dropdown:not(.ldplus-search)');
+  if (nativeSearch && ownSearchLi) { ownSearchLi.remove(); ownSearchLi = null; }
+  if (!nativeSearch && !ownSearchLi) {
+    ownSearchLi = document.createElement('li');
+    ownSearchLi.className = 'header-dropdown-toggle search-dropdown ldplus-search';
+    ownSearchLi.innerHTML =
+      '<button class="btn no-text btn-icon icon btn-flat" title="搜索" aria-label="搜索" type="button">' +
+      '<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ' +
+      'aria-hidden="true"><use href="#magnifying-glass"/></svg></button>';
+    ownSearchLi.querySelector('button').addEventListener('click', () => {
+      headerEls.closeOthers();
+      try {
+        const ev = window.Discourse?.__container__?.lookup('service:app-events');
+        if (!ev) throw new Error('no container');
+        ev.trigger('header:keyboard-trigger', { type: 'search' });
+      } catch { location.href = '/search'; }
+    });
+  }
+  const chatLi = icons.querySelector('.chat-header-icon')?.closest('li');
+  const want = [headerEls.postLi, nativeSearch ?? ownSearchLi, chatLi,
+    headerEls.notifLi, headerEls.panelLi, avatarLi].filter(Boolean);
+  const cur = [...icons.children].filter((el) => want.includes(el));
+  if (cur.some((el, i) => el !== want[i])) want.forEach((el) => icons.append(el));
+};
 const setupHeader = () => {
   const icons = document.querySelector('.d-header-icons');
   const avatarLi = document.getElementById('current-user');
@@ -396,10 +434,27 @@ const setupHeader = () => {
   // 菜单开着且在个人资料模式时点铃铛，原地切通知模式，不关菜单。
   let closePanel = () => {};
   let closeChat = () => {};
+  // 铃铛不在原生菜单的 secondaryTargetSelector（头像钮）内，菜单开着时
+  // pointerdown 已被 d-close-on-click-outside 关掉；click 再按「菜单不在」
+  // 处理就会重开，表现为点铃铛关不掉。pointerdown 先记状态，click 据此判定。
+  let bellWasNotif = false;
+  notifLi.addEventListener('pointerdown', () => {
+    bellWasNotif = !!document.querySelector(
+      '.user-menu:not(#ldplus-panel).ldplus-notif');
+  }, true);
   notifLi.querySelector('button').addEventListener('click', () => {
     closePanel();
     closeChat();
     const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
+    if (bellWasNotif) {
+      bellWasNotif = false;
+      notifMode = false;
+      // 原生 pointerdown 没关掉时（菜单还在通知模式）显式 toggle 关
+      if (menu?.classList.contains('ldplus-notif')) {
+        document.getElementById('toggle-current-user')?.click();
+      }
+      return;
+    }
     if (menu && !menu.classList.contains('ldplus-notif')) {
       notifMode = true;
       menu.classList.add('ldplus-notif');
@@ -690,7 +745,14 @@ const setupHeader = () => {
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePanel();
+    if (e.key !== 'Escape') return;
+    closePanel();
+    // 原生 Esc 只在焦点位于菜单 panel-body 内时关菜单；焦点在铃铛等
+    // 顶栏按钮上时补上同等行为：菜单开着就 toggle 关
+    if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
+      notifMode = false;
+      document.getElementById('toggle-current-user')?.click();
+    }
   });
 
   // 聊天挪移版：点顶栏聊天图标直接开原生抽屉（CSS 已把抽屉搬到顶栏下、
@@ -735,4 +797,16 @@ const setupHeader = () => {
     });
   }
   icons.insertBefore(panelLi, avatarLi);
+  headerEls = {
+    postLi, notifLi, panelLi,
+    closeOthers: () => {
+      closePanel();
+      closeChat();
+      if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
+        notifMode = false;
+        document.getElementById('toggle-current-user')?.click();
+      }
+    },
+  };
+  ensureHeaderOrder();
 };
