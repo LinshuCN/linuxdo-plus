@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      6.3.1
+// @version      6.3.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/LDStatus 原生化呈现
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -309,9 +309,13 @@ const setupHeader = () => {
       // 要求行：左状态图标+名称，右当前/要求，下方原生色进度条
       html += '<ul class="user-menu-button-profile">' + items.map((it) => {
         const n = it.querySelector('.ldsp-item-name')?.textContent.trim() ?? '';
-        const val = it.querySelector('.ldsp-item-val')?.textContent.trim() ?? '';
-        const done = it.classList.contains('met');
-        const fill = it.querySelector('.ldsp-bar-fill')?.style.width || (done ? '100%' : '0%');
+        const cur = it.querySelector('.ldsp-item-cur')?.textContent.trim() ?? '';
+        const req = it.querySelector('.ldsp-item-req')?.textContent.trim() ?? '';
+        const val = cur && req ? `${cur} / ${req}` : cur || req;
+        const done = it.classList.contains('ok');
+        const pct = done ? 100
+          : Math.min(100, Math.round((parseFloat(cur) / parseFloat(req)) * 100) || 0);
+        const fill = pct + '%';
         return '<li><a style="flex-wrap:wrap;row-gap:.35em">' +
           `<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ` +
           `aria-hidden="true" style="color:var(--${done ? 'success' : 'danger'})">` +
