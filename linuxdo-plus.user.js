@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.2.0
+// @version      7.2.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -40,7 +40,7 @@ document.documentElement.append(
       .ldplus-chat-badge{margin-left:auto;flex:none;background:var(--tertiary);color:var(--secondary);
         border-radius:999px;padding:0 .45em;font-size:var(--font-down-2);font-weight:700;line-height:1.6}
       .ldplus-chat-badge.mention{background:var(--success)}
-      .ldplus-chat-emoji{display:flex;align-items:center;justify-content:center;width:2em;height:2em;
+      .ldplus-chat-emoji{display:flex;align-items:center;justify-content:center;width:100%;height:100%;
         border-radius:50%;background:var(--primary-very-low);flex:none}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
@@ -670,8 +670,9 @@ const setupHeader = () => {
         ? '<div class="ldplus-empty">加载中…</div>'
         : !channels.length
           ? '<div class="ldplus-empty">暂无频道</div>'
+          // li.message 是原生 show-avatars 的生效类：icon-avatar 2em、行居中对齐
           : '<ul>' + channels.map((c, i) =>
-            `<li><a href="#" data-channel="${i}">` +
+            `<li class="message"><a href="#" data-channel="${i}">` +
             (c.avatar
               ? `<span class="icon-avatar"><img class="avatar" src="${esc(c.avatar.replace('{size}', '64'))}"></span>`
               : `<span class="icon-avatar"><span class="ldplus-chat-emoji">${esc(c.emoji || '#')}</span></span>`) +
@@ -694,26 +695,54 @@ const setupHeader = () => {
       if (open) { renderChat(); fetchChannels(); }
     };
     closeChat = () => { if (!chatPanel.hidden) setChat(false); };
-    // 点频道：关下拉，开原生抽屉并在抽屉里点对应频道链接定位；
-    // 抽屉里找不到（未加载/分页外）才兜底跳全屏频道页。
+    // 点频道：走原生正式路径——SPA 内导航到 /chat/c/... 时，
+    // chat 路由 beforeModel 会拦截并 trigger chat:open-url，抽屉直接定位频道；
+    // 整页 location.href 是 fullPageReload，不拦截，才会跳全屏（旧做法的坑）。
+    // 先试 appEvents 直发 chat:open-url（抽屉组件监听的正式事件），
+    // 拿不到容器就点一个真实内部链接让 Ember 路由拦截；
+    // 两者都以抽屉 data-chat-channel-id 命中为准验收，最后才整页兜底。
     const openChannel = (c) => {
       setChat(false);
-      openDrawer();
-      let tries = 0;
-      const seek = () => {
-        const links = [...document.querySelectorAll('.chat-drawer a[href*="/chat/c/"]')];
-        const hit = links.find((a) => {
-          const href = a.getAttribute('href') ?? '';
-          return href.endsWith(`/${c.id}`) || href.includes(`/${c.id}/`) ||
-            (c.slug && href.includes(`/chat/c/${c.slug}/${c.id}`));
-        });
-        if (hit) { hit.click(); return; }
-        if (++tries < 20) { setTimeout(seek, 150); return; }
-        if (!drawerOpen() || !links.length) {
-          location.href = `/chat/c/${c.slug || '-'}/${c.id}`;
+      const url = `/chat/c/${c.slug || '-'}/${c.id}`;
+      const located = () =>
+        document.querySelector('.chat-drawer')?.dataset.chatChannelId ===
+          String(c.id);
+      let stage = 0;
+      const attempt = () => {
+        if (located()) return;
+        if (stage === 0) {
+          stage = 1;
+          try {
+            const ev = window.Discourse?.__container__
+              ?.lookup('service:app-events');
+            if (ev) { ev.trigger('chat:open-url', url); }
+            else throw new Error('no container');
+          } catch {
+            const a = document.createElement('a');
+            a.href = url;
+            a.style.display = 'none';
+            document.body.append(a);
+            a.click();
+            a.remove();
+          }
+          setTimeout(attempt, 600);
+          return;
         }
+        if (stage === 1) {
+          stage = 2;
+          // 抽屉开了但没定位（事件被吞/链接未拦截）：再点一次真实链接
+          const a = document.createElement('a');
+          a.href = url;
+          a.style.display = 'none';
+          document.body.append(a);
+          a.click();
+          a.remove();
+          setTimeout(attempt, 900);
+          return;
+        }
+        if (!located() && !drawerOpen()) location.href = url;
       };
-      setTimeout(seek, 50);
+      attempt();
     };
     chatPanel.addEventListener('click', (e) => {
       const a = e.target.closest?.('[data-channel]');
