@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.0
+// @version      7.5.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -482,7 +482,7 @@ const setupHeader = () => {
   panelLi.innerHTML =
     '<button class="btn no-text btn-icon icon btn-flat" title="等级与积分" aria-label="等级与积分" type="button">' +
     '<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ' +
-    'aria-hidden="true"><use href="#rocket"/></svg></button>';
+    'aria-hidden="true"><use href="#star"/></svg></button>';
   const panel = document.createElement('div');
   panel.className = 'menu-panel drop-down user-menu revamped show-avatars';
   panel.id = 'ldplus-panel';
