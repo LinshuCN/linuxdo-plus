@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.3.0
+// @version      7.3.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -44,10 +44,16 @@ document.documentElement.append(
       .chat-drawer-outlet-container{top:var(--header-offset,4rem)!important;
         bottom:auto!important;left:auto!important;right:5px!important;
         max-height:calc(100dvh - var(--header-offset,4rem) - 10px)!important;
-        z-index:999!important}
-      .chat-drawer{width:min(400px,calc(100vw - 10px))!important;
+        width:auto!important;align-items:flex-end!important;z-index:999!important}
+      /* 宽高来源：组件内联 style（chatDrawerSize 拖拽尺寸存 localStorage），
+         width/height 的 !important 若被主题更高特异性规则压过会失效，
+         故再加 max-width/max-height 硬上限封顶内联值。 */
+      html body .chat-drawer-outlet-container .chat-drawer{
+        width:min(400px,calc(100vw - 10px))!important;
+        max-width:min(400px,calc(100vw - 10px))!important;
         height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
-        animation:float-down 250ms ease}
+        max-height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
+        flex:none!important;animation:float-down 250ms ease}
       .chat-drawer.is-collapsed{height:auto!important}
       .chat-drawer .chat-drawer-container{border-bottom:1px solid var(--content-border-color)!important;
         border-radius:var(--d-border-radius)!important;
