@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.13
+// @version      7.5.14
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -135,6 +135,10 @@ document.documentElement.append(
       .ldplus-handle:hover{opacity:1}
       .sidebar-section-header-wrapper .sidebar-section-header-caret{
         cursor:pointer;flex:none;padding:0 4px;display:flex;align-items:center}
+      /* 展开分区内链接相对标题缩进一档：原生行内边距变量 + .75rem，
+         只加在链接行左侧内边距上，悬停背景仍整行铺满不裁，标题行不动 */
+      .sidebar-custom-sections .sidebar-section-link{
+        padding-inline-start:calc(var(--d-sidebar-row-horizontal-padding,.5rem) + .75rem)}
     `,
   })
 );
