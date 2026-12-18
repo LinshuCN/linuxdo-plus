@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.12
+// @version      7.0.13
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -28,14 +28,16 @@ document.documentElement.append(
       .user-menu.sb-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
         {display:none!important}
             #ldsp-panel{display:none!important}
-            #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
-              width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
-              max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
+            /* 弹出位置/动画用原生 .menu-panel.drop-down：absolute、
+               top:100%、right:5px（相对页眉 .panel），float-down 250ms。
+               这里只定宽度，不覆盖定位 */
+            #ldplus-panel{width:372px;max-width:calc(100vw - 1rem);
+              height:auto!important;min-height:0!important;
               overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
               display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
             .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:0;overflow-y:auto;overflow-x:hidden;
-              max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
+              max-height:calc(100dvh - var(--header-offset,4rem) - 1em)}
             /* 侧栏照原生 .user-menu.revamped .tabs-list 参数：
                按钮 padding .375em、圆角 0；图标 padding .5em、圆角
                var(--d-border-radius)、色 var(--primary-medium)；选中只染
@@ -340,7 +342,8 @@ const setupHeader = () => {
   panel.className = 'menu-panel drop-down';
   panel.id = 'ldplus-panel';
   panel.hidden = true;
-  document.body.append(panel);
+  // 挂进页眉 .panel，原生 drop-down 定位（top:100%/right:5px）才对齐按钮行
+  (icons.closest('.panel') ?? document.body).append(panel);
   const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/"/g, '&quot;');
   const fmt = (n) => {
