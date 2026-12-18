@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.10
-// @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
+// @version      7.0.11
+// @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
 // @grant        none
@@ -28,37 +28,31 @@ document.documentElement.append(
       .user-menu.sb-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
         {display:none!important}
             #ldsp-panel{display:none!important}
-            /* 面板/侧栏参数照搬 Discourse menu-panel.scss：
-               .menu-panel 边框/阴影/底色 + .user-menu.revamped .tabs-list 页签列 */
             #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
               width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
               overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
-              border:1px solid var(--content-border-color);
-              border-radius:var(--d-border-radius);
-              box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
-              background-color:var(--secondary);
               display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
             #ldplus-panel.ldplus-wide{width:440px}
             .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;overflow-x:hidden;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
-            /* 原生 .menu-tabs-container + .tabs-list：列本身无内边距/间距，
-               按钮 padding .375em、图标 padding .5em，选中/悬停只染图标底 */
-            .ldplus-rail{order:2;flex:none;margin-left:auto;align-self:stretch;
+            .ldplus-rail{order:2;width:46px;flex:none;margin-left:auto;align-self:stretch;
               border-left:1px solid var(--content-border-color);
-              display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
-            /* 底部组不加分隔线：与面板底边叠出双线太丑，靠 spacer 沉底即可（Lin 定） */
-            .ldplus-rail-bottom{display:flex;flex-direction:column}
-            .ldplus-tab{display:flex;position:relative;border:0;border-radius:0;
-              padding:.375em;background:transparent;cursor:pointer;font-size:1rem}
-            .ldplus-tab .d-icon{border-radius:var(--d-border-radius);
-              color:var(--primary-medium);padding:.5em}
-            .ldplus-tab.on .d-icon{color:var(--d-sidebar-active-color);
-              background-color:var(--d-sidebar-active-background)}
-            .ldplus-tab:not(.on):hover,.ldplus-tab:not(.on):focus-visible{background:none}
-            .ldplus-tab:not(.on):hover .d-icon,
-            .ldplus-tab:not(.on):focus-visible .d-icon{background-color:var(--d-hover)}
+              display:flex;flex-direction:column;align-items:center;padding:.5em 0;gap:4px}
+            .ldplus-rail-bottom{display:flex;flex-direction:column;align-items:center;gap:4px}
+            .ldplus-tab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+              border:0;border-radius:var(--d-border-radius);background:transparent;
+              color:var(--primary-medium);cursor:pointer;font-size:1rem}
+            .ldplus-tab:hover{background:var(--hover)}
+            .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
+            /* 收藏列表：原生 quick-access 行语言（整行悬停、头像+标题） */
+            .ldplus-bm{display:flex;gap:.6em;align-items:flex-start;padding:.5em 1rem;
+              color:var(--primary)!important;text-decoration:none!important}
+            .ldplus-bm:hover{background:var(--hover)}
+            .ldplus-bm img{border-radius:50%;flex:none;margin-top:.1em}
+            .ldplus-bm-t{line-height:1.4;word-break:break-word}
+            .ldplus-bm-u{color:var(--primary-medium);font-size:var(--font-down-1)}
             .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
             .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
             .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em;box-sizing:border-box}
@@ -262,13 +256,10 @@ new MutationObserver(() => {
 
 // ---- 顶栏与头像小窗 ----
 // 头像小窗保留：点头像打开直接是个人资料页，右侧标签竖列隐藏。
-// 顶栏加铃铛（打开原生小窗并显示标签竖列，各种通知都在里面）和书签，
-// 排在原生聊天按钮之前：搜索 | 铃铛 书签 聊天 | 头像。
+// 顶栏加铃铛（打开原生小窗并显示标签竖列，各种通知都在里面），
+// 排在原生聊天按钮之前：搜索 | 铃铛 等级 聊天 | 头像。收藏在等级面板侧栏。
 let username = null;
 let notifMode = false; // 铃铛打开小窗时为 true：显示标签竖列、不跳个人资料页
-const headerButtons = [
-  ['bookmark', '书签', '/u/{u}/activity/bookmarks'],
-];
 const setupHeader = () => {
   const icons = document.querySelector('.d-header-icons');
   const avatarLi = document.getElementById('current-user');
@@ -349,7 +340,7 @@ const setupHeader = () => {
   let ext = null;      // 加载器回传 {ldc, ldcDaily, connect, cdk, ts}
   let extAsked = 0;    // 上次请求时间；旧加载器不回传时据此显示提示
   let summary = null;  // /u/<u>/summary.json 的 user_summary
-  let board = null;    // 排行榜 {daily, all}
+  let bookmarks = null; // 收藏列表（原生 user-menu-bookmarks 接口）
   let tab = 'reqs';
   try { ext = JSON.parse(localStorage.getItem('ldplus-data-cache') ?? 'null'); } catch {}
   window.addEventListener('message', (e) => {
@@ -411,17 +402,26 @@ const setupHeader = () => {
     trustLevel ??= levelFromPage();
     if (!panel.hidden) render();
   };
-  const fetchBoard = async () => {
-    const one = async (period) => {
-      try {
-        const r = await fetch0(`/leaderboard/1?period=${period}`, { credentials: 'include' });
-        if (!r.ok) return null;
+  // 收藏：照搬原生 user-menu 书签页签数据源
+  // GET /u/<u>/user-menu-bookmarks -> {notifications:[提醒], bookmarks:[收藏]}
+  const fetchBookmarks = async () => {
+    try {
+      const r = await fetch0(`/u/${encodeURIComponent(username)}/user-menu-bookmarks.json`,
+        { credentials: 'include' });
+      if (r.ok) {
         const j = await r.json();
-        const me = j.personal?.user;
-        return me ? { score: me.total_score ?? 0, position: me.position ?? '-' } : null;
-      } catch { return null; }
-    };
-    board = { daily: await one('daily'), all: await one('all') };
+        bookmarks = [
+          ...(j.notifications ?? []).map((n) => ({
+            title: n.fancy_title || n.data?.title, url: n.data?.bookmarkable_url,
+            user: n.data?.display_username, avatar: n.acting_user_avatar_template,
+          })),
+          ...(j.bookmarks ?? []).map((x) => ({
+            title: x.name || x.fancy_title, url: x.bookmarkable_url,
+            user: x.user?.username, avatar: x.user?.avatar_template,
+          })),
+        ].filter((x) => x.title && x.url);
+      } else bookmarks = [];
+    } catch { bookmarks = []; }
     if (!panel.hidden) render();
   };
 
@@ -492,53 +492,19 @@ const setupHeader = () => {
         '数值口径与 Connect 可能不一致（如访问天数）。安装新版加载器后将显示完整 12 项。</div>' : '');
   };
 
-  const trendHtml = () => {
-    const daily = Array.isArray(ext?.ldcDaily) ? ext.ldcDaily : [];
-    if (!daily.length) {
-      return '<div class="ldplus-empty">' +
-        (ext ? '暂无 LDC 每日数据（未登录 credit？）' : '等待加载器数据…') + '</div>';
-    }
-    const rows = daily.slice(-14).reverse().map((d) => {
-      const date = String(d.date ?? d.day ?? d.created_at ?? '').slice(0, 10);
-      const inc = d.income ?? d.total_receive ?? d.receive ?? '';
-      const out = d.expense ?? d.total_payment ?? d.payment ?? '';
-      const bal = d.balance ?? d.available_balance ?? '';
-      return `<tr><td>${esc(date)}</td><td class="num">${inc === '' ? '' : '+' + fmt(inc)}</td>` +
-        `<td class="num">${out === '' ? '' : '-' + fmt(out)}</td>` +
-        `<td class="num">${bal === '' ? '' : fmt(bal)}</td></tr>`;
-    }).join('');
-    return '<table class="ldplus-table"><tr><th>日期</th><th class="num">收入</th>' +
-      `<th class="num">支出</th><th class="num">余额</th></tr>${rows}</table>` +
-      '<div class="ldplus-note">LDC 近 14 天流水（credit.linux.do）</div>';
-  };
-
-  const rankHtml = () => {
-    if (!board) return '<div class="ldplus-empty">加载中…</div>';
-    const row = (label, v) =>
-      `<tr><td>${label}</td><td class="num">${v ? fmt(v.score) : '-'}</td>` +
-      `<td class="num">${v ? '#' + esc(v.position) : '-'}</td></tr>`;
-    return '<table class="ldplus-table"><tr><th>排行榜</th><th class="num">点数</th>' +
-      `<th class="num">名次</th></tr>${row('今日', board.daily)}${row('总榜', board.all)}</table>` +
-      '<div class="ldplus-note"><a href="/leaderboard/1" target="_blank" rel="noopener">完整排行榜</a></div>';
-  };
-
-  const meHtml = () => {
-    if (!summary) return '<div class="ldplus-empty">加载中…</div>';
-    const rows = [
-      ['访问天数', summary.days_visited], ['浏览话题', summary.topics_entered],
-      ['已读帖子', summary.posts_read_count], ['发帖/回复', summary.post_count],
-      ['发起话题', summary.topic_count], ['送出赞', summary.likes_given],
-      ['获赞', summary.likes_received], ['书签', summary.bookmark_count],
-      ['累计阅读时长', readingText().replace('累计阅读 ', '')],
-    ].filter(([, v]) => v !== undefined && v !== '');
-    return '<table class="ldplus-table">' + rows.map(([k, v]) =>
-      `<tr><td>${k}</td><td class="num">${typeof v === 'number' ? fmt(v) : esc(v)}</td></tr>`
-    ).join('') + '</table>';
+  const bookmarksHtml = () => {
+    if (!bookmarks) return '<div class="ldplus-empty">加载中…</div>';
+    if (!bookmarks.length) return '<div class="ldplus-empty">暂无收藏</div>';
+    return bookmarks.map((x) =>
+      `<a class="ldplus-bm" href="${esc(x.url)}">` +
+      (x.avatar ? `<img width="24" height="24" src="${esc(x.avatar.replace('{size}', '48'))}">` : '') +
+      `<span><span class="ldplus-bm-t">${esc(x.title)}</span>` +
+      (x.user ? `<div class="ldplus-bm-u">${esc(x.user)}</div>` : '') +
+      '</span></a>').join('');
   };
 
   const TABS = [
-    ['reqs', '要求', 'list'], ['trend', '趋势', 'chart-line'],
-    ['rank', '排行', 'trophy'], ['me', '我的', 'user'],
+    ['reqs', '要求', 'list'], ['bookmarks', '收藏', 'bookmark'],
   ];
   const render = () => {
     const { level, target, pct, partial } = levelInfo();
@@ -547,7 +513,7 @@ const setupHeader = () => {
       level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
       readingText(),
     ].filter(Boolean).join(' · ');
-    const body = { reqs: reqsHtml, trend: trendHtml, rank: rankHtml, me: meHtml }[tab]();
+    const body = { reqs: reqsHtml, bookmarks: bookmarksHtml }[tab]();
     const updated = ext?.ts
       ? `更新于 ${new Date(ext.ts).toTimeString().slice(0, 5)}` : '';
     panel.innerHTML =
@@ -555,9 +521,12 @@ const setupHeader = () => {
       '<div class="ldplus-hd">' +
       (avatar ? `<img class="avatar" width="36" height="36" src="${esc(avatar)}">` : '') +
       `<div><b>${esc(username)}</b><div class="ldplus-sub">${esc(sub)}</div></div></div>` +
-      scoreRow() + body +
+      (tab === 'reqs' ? scoreRow() : '') + body +
       `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
-      '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a></div>' +
+      (tab === 'bookmarks'
+        ? `<a href="/u/${encodeURIComponent(username)}/activity/bookmarks">查看全部收藏</a>`
+        : '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a>') +
+      '</div>' +
       '</div>' +
       '<div class="ldplus-rail">' +
       TABS.map(([id, label, icon]) =>
@@ -574,11 +543,11 @@ const setupHeader = () => {
     panel.querySelectorAll('[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         tab = b.dataset.tab;
-        if (tab === 'rank' && !board) fetchBoard();
+        if (tab === 'bookmarks' && !bookmarks) fetchBookmarks();
         render();
       }));
     panel.querySelector('[data-act=refresh]')?.addEventListener('click', () => {
-      requestExt(true); fetchSummary(); if (tab === 'rank') fetchBoard();
+      requestExt(true); fetchSummary(); if (tab === 'bookmarks') fetchBookmarks();
     });
     panel.querySelector('[data-act=width]')?.addEventListener('click', () => {
       const wide = panel.classList.toggle('ldplus-wide');
@@ -619,14 +588,4 @@ const setupHeader = () => {
     if (e.key === 'Escape') closePanel();
   });
   icons.insertBefore(ldspLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
-  for (const [icon, label, path] of headerButtons) {
-    const li = document.createElement('li');
-    li.className = 'header-dropdown-toggle';
-    li.innerHTML =
-      `<a class="btn no-text btn-icon icon btn-flat" title="${label}" aria-label="${label}" ` +
-      `href="${path.replace('{u}', username)}">` +
-      `<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ` +
-      `aria-hidden="true"><use href="#${icon}"/></svg></a>`;
-    icons.insertBefore(li, icons.querySelector('.chat-header-icon') ?? avatarLi);
-  }
 };
