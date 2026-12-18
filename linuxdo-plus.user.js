@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.11
+// @version      7.5.12
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -42,13 +42,18 @@ document.documentElement.append(
          tabs-list + btn/badge-notification），外壳与页签列由站点 CSS 渲染。
          这里只剩不得不写的：定位、内联尺寸封顶、布局方向、用户删改项。 */
       .chat-drawer-outlet-container{top:var(--header-offset,4rem)!important;
-        bottom:auto!important;left:auto!important;right:5px!important;
+        bottom:auto!important;left:auto!important;right:0!important;
         width:auto!important;z-index:999!important}
       /* 宽高是组件内联 style（拖拽尺寸），只能 !important 封顶；
-         364 = 原生下拉 quick-access 320 + 页签列 44 */
+         尺寸照原生通知下拉（menu-panel.scss）：宽 = quick-access 320
+         + 页签列 44（钮 padding .375em + 图标 padding .5em + 图标 1em）
+         + menu-panel 边框 2 = 366；高原生无固定值、内容撑高、上限
+         .menu-panel.drop-down 的 max-height:calc(100dvh - header-offset
+         - 1em)，通知多时即顶到上限，聊天窗固定取该上限同高；
+         右距原生 .user-menu.revamped 的 right:0（覆盖 drop-down 的 5px） */
       html body .chat-drawer-outlet-container .chat-drawer{
-        width:min(364px,calc(100vw - 10px))!important;
-        height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
+        width:min(366px,calc(100vw - 10px))!important;
+        height:calc(100dvh - var(--header-offset,4rem) - 1em)!important;
         flex:none!important;animation:float-down 250ms ease forwards}
       @media (prefers-reduced-motion:reduce){
         html body .chat-drawer-outlet-container .chat-drawer{animation-duration:0s}}
