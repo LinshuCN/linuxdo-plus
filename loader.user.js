@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.0.0
+// @version      8.0.1
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
 // @match        https://cdk.linux.do/*
@@ -101,7 +101,9 @@
   URLS.forEach(function (u) {
     try {
       GM_xmlhttpRequest({
+        // 时间戳查询串 + no-cache 头双重防缓存：jsDelivr @main 曾卡旧版数小时
         method: 'GET', url: u + '?t=' + Date.now(), timeout: 8000,
+        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' },
         onload: function (r) { if (r.status === 200) results.push(r.responseText); settle(); },
         onerror: settle, ontimeout: settle
       });
