@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.4.2
+// @version      7.4.3
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -395,9 +395,16 @@ const ensureHeaderOrder = () => {
     ownSearchLi.querySelector('button').addEventListener('click', () => {
       headerEls.closeOthers();
       try {
-        const ev = window.Discourse?.__container__?.lookup('service:app-events');
-        if (!ev) throw new Error('no container');
-        ev.trigger('header:keyboard-trigger', { type: 'search' });
+        // 原生 toggleSearchMenu 本体就是翻 search 服务的 visible
+        // （header.gjs），SearchMenuWrapper 随之渲染下拉并自动聚焦。
+        // 不能发 header:keyboard-trigger：欢迎横幅搜索框在视口内时
+        // header 明确不 toggle、横幅监听又要 appEvent.event.preventDefault，
+        // 没带 event 会抛错落到 /search 全屏。
+        const search = window.Discourse?.__container__?.lookup('service:search');
+        if (!search) throw new Error('no container');
+        search.visible = !search.visible;
+        if (!search.visible) search.highlightTerm = '';
+        ownSearchLi.classList.toggle('active', search.visible);
       } catch { location.href = '/search'; }
     });
   }
@@ -443,6 +450,24 @@ const setupHeader = () => {
   // pointerdown 已被 d-close-on-click-outside 关掉；click 再按「菜单不在」
   // 处理就会重开，表现为点铃铛关不掉。pointerdown 先记状态，click 据此判定。
   let bellWasNotif = false;
+  // 关原生 user-menu 走 header 服务 userVisible=false（header.gjs 状态本体）。
+  // 不能合成点头像钮：通知模式下头像 capture 会拦截改切个人资料，关不掉
+  // （Esc 关不掉通知就是这个根源）。拿不到容器才兜底合成点击，
+  // 并置标志让头像 capture 放行这一次。
+  let suppressAvatarSwitch = false;
+  const closeNativeMenu = () => {
+    if (!document.querySelector('.user-menu:not(#ldplus-panel)')) return;
+    notifMode = false;
+    try {
+      const header = window.Discourse?.__container__?.lookup('service:header');
+      if (!header) throw new Error('no container');
+      header.userVisible = false;
+    } catch {
+      suppressAvatarSwitch = true;
+      document.getElementById('toggle-current-user')?.click();
+      suppressAvatarSwitch = false;
+    }
+  };
   notifLi.addEventListener('pointerdown', () => {
     bellWasNotif = !!document.querySelector(
       '.user-menu:not(#ldplus-panel).ldplus-notif');
@@ -454,10 +479,8 @@ const setupHeader = () => {
     if (bellWasNotif) {
       bellWasNotif = false;
       notifMode = false;
-      // 原生 pointerdown 没关掉时（菜单还在通知模式）显式 toggle 关
-      if (menu?.classList.contains('ldplus-notif')) {
-        document.getElementById('toggle-current-user')?.click();
-      }
+      // 原生 pointerdown 没关掉时（菜单还在通知模式）显式关
+      if (menu?.classList.contains('ldplus-notif')) closeNativeMenu();
       return;
     }
     if (menu && !menu.classList.contains('ldplus-notif')) {
@@ -472,6 +495,7 @@ const setupHeader = () => {
   // 头像同理：通知模式下点头像原地切个人资料，不关菜单；
   // 其余情况交给原生 toggle（开/关）。capture 抢在 Ember 处理前。
   avatarLi.addEventListener('click', (e) => {
+    if (suppressAvatarSwitch) return;
     closePanel();
     closeChat();
     const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
@@ -736,10 +760,7 @@ const setupHeader = () => {
     if (!panel.hidden) { setPanel(false); return; }
     // 原生菜单靠 pointerdown 外部关闭已先关；万一还开着，显式关掉再开面板，
     // 一次点击完成切换，不出现先关后开要点的两段式。
-    if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
-      notifMode = false;
-      document.getElementById('toggle-current-user')?.click();
-    }
+    closeNativeMenu();
     setPanel(true);
   });
   // 照搬原生 d-close-on-click-outside：pointerdown 阶段关闭，
@@ -751,13 +772,17 @@ const setupHeader = () => {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
+    // 焦点在输入框/编辑器/聊天输入里时不抢 Esc（原生语义优先）
+    const t = e.target;
+    if (t?.closest?.('input, textarea, [contenteditable="true"], .chat-composer, #reply-control')) return;
     closePanel();
     // 原生 Esc 只在焦点位于菜单 panel-body 内时关菜单；焦点在铃铛等
-    // 顶栏按钮上时补上同等行为：菜单开着就 toggle 关
-    if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
-      notifMode = false;
-      document.getElementById('toggle-current-user')?.click();
-    }
+    // 顶栏按钮或页面空白时补上同等行为，经 header 服务直接关
+    closeNativeMenu();
+    try {
+      const search = window.Discourse?.__container__?.lookup('service:search');
+      if (search?.visible) { search.visible = false; search.highlightTerm = ''; }
+    } catch {}
   });
 
   // 聊天挪移版：点顶栏聊天图标直接开原生抽屉（CSS 已把抽屉搬到顶栏下、
@@ -788,17 +813,16 @@ const setupHeader = () => {
     chatLi.addEventListener('click', () => {
       if (drawerOpen()) return;
       closePanel();
-      if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
-        notifMode = false;
-        document.getElementById('toggle-current-user')?.click();
-      }
+      closeNativeMenu();
     }, true);
     document.addEventListener('pointerdown', (e) => {
       if (drawerOpen() && !e.target.closest?.('.chat-drawer') &&
           !chatLi.contains(e.target)) closeChat();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeChat();
+      if (e.key !== 'Escape') return;
+      if (e.target?.closest?.('input, textarea, [contenteditable="true"], .chat-composer')) return;
+      closeChat();
     });
   }
   icons.insertBefore(panelLi, avatarLi);
@@ -807,10 +831,7 @@ const setupHeader = () => {
     closeOthers: () => {
       closePanel();
       closeChat();
-      if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
-        notifMode = false;
-        document.getElementById('toggle-current-user')?.click();
-      }
+      closeNativeMenu();
     },
   };
   ensureHeaderOrder();
