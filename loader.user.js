@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.0.2
+// @version      8.0.3
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
 // @match        https://cdk.linux.do/*
@@ -35,7 +35,7 @@
         if (!user) return;
         var cache = { user: user, received: (res[1] && res[1].data) || null, ts: Date.now() };
         try { GM_setValue('ldplus-cdk-cache', cache); } catch (e) {}
-        try { window.parent.postMessage({ type: 'ldplus-cdk-data', payload: cache }, 'https://linux.do'); } catch (e) {}
+        try { (unsafeWindow.parent || window.parent).postMessage({ type: 'ldplus-cdk-data', payload: cache }, 'https://linux.do'); } catch (e) {}
       });
     };
     bridge();
@@ -249,10 +249,10 @@
   }
 
   window.addEventListener('message', function (e) {
-    if (e.source !== window || !e.data || e.data.type !== 'ldplus-request-data') return;
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'ldplus-request-data') return; // 沙箱 window 与页面 window 非同一对象，只能校验 origin
     fetchAll().then(function (payload) {
       try { localStorage.setItem('ldplus-data-cache', JSON.stringify(payload)); } catch (err) {}
-      window.postMessage({ type: 'ldplus-data', payload: payload }, location.origin);
+      (unsafeWindow || window).postMessage({ type: 'ldplus-data', payload: payload }, location.origin);
     });
   });
 })();
