@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      6.2.0
+// @version      6.3.0
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/LDStatus 原生化呈现
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -251,65 +251,98 @@ const setupHeader = () => {
   ldspMenu.hidden = true;
   ldspMenu.style.cssText =
     'position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;' +
-    'width:320px;max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);' +
-    'overflow-y:auto;z-index:1000';
+    'width:360px;max-width:calc(100vw - 1rem);' +
+    'max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);' +
+    'overflow-y:auto;z-index:1000;background:var(--secondary);color:var(--primary)';
   document.body.append(ldspMenu);
-  const esc = (t) => t.replace(/</g, '&lt;');
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const renderLdsp = () => {
     const panel = document.getElementById('ldsp-panel');
+    const wrap = (inner) =>
+      '<div class="panel-body"><div class="panel-body-contents">' +
+      '<div class="quick-access-panel" id="quick-access-profile">' + inner +
+      '</div></div></div>';
     if (!panel) {
-      ldspMenu.innerHTML =
-        '<div class="panel-body"><div class="panel-body-contents">' +
-        '<div class="quick-access-panel" id="quick-access-profile">' +
-        '<ul class="user-menu-button-profile">' +
-        '<li><a><span class="item-label">LDStatus 未运行</span></a></li>' +
-        '</ul></div></div></div>';
+      ldspMenu.innerHTML = wrap(
+        '<ul class="user-menu-button-profile"><li><a>' +
+        '<span class="item-label">LDStatus 未运行</span></a></li></ul>');
       return;
     }
     const txt = (sel) => panel.querySelector(sel)?.textContent.trim() ?? '';
-    const avatar = panel.querySelector('.ldsp-avatar img, img.ldsp-avatar')?.src ?? '';
-    const name = txt('.ldsp-user-name') || txt('.ldsp-hdr-text') || username;
-    const tabs = [...panel.querySelectorAll('.ldsp-tab')];
-    const items = [...panel.querySelectorAll('.ldsp-item')];
-    const ring = txt('.ldsp-ring-lvl') || (panel.innerText.match(/\d+%/)?.[0] ?? '');
-    const level = panel.innerText.match(/Lv\d+\s*→\s*Lv\d+/)?.[0] ?? '';
-    ldspMenu.innerHTML =
-      '<div class="panel-body"><div class="panel-body-contents">' +
-      '<div class="quick-access-panel" id="quick-access-profile">' +
-      // 用户行：头像 + 名字 + 等级进度，同原生通知行排布
-      '<ul class="user-menu-button-profile"><li><a>' +
-      (avatar ? `<img class="avatar" width="32" height="32" src="${avatar}">` : '') +
-      `<span class="item-label"><strong>${esc(name)}</strong>` +
-      (level ? `　${esc(level)}` : '') + (ring ? `　${esc(ring)}` : '') +
-      '</span></a></li></ul>' +
-      // 页签：Discourse 原生 nav-pills
-      (tabs.length
-        ? '<ul class="nav nav-pills" style="margin:.5em 0">' +
-          tabs.map((t, i) =>
-            `<li><a data-ldsp-tab="${i}" class="${t.classList.contains('active') ? 'active' : ''}">` +
-            `${esc(t.textContent.trim())}</a></li>`).join('') + '</ul>'
-        : '') +
-      // 要求行：原生列表，左名称右数值
-      '<ul class="user-menu-button-profile">' +
-      (items.length
-        ? items.map((it) => {
-            const n = it.querySelector('.ldsp-item-name')?.textContent.trim() ?? '';
-            const cur = it.querySelector('.ldsp-item-cur')?.textContent.trim() ?? '';
-            const req = it.querySelector('.ldsp-item-req')?.textContent.trim() ?? '';
-            const done = it.className.includes('done') || it.className.includes('ok') ||
-              (cur && req && parseFloat(cur.replace(/[^\d.]/g, '')) >=
-                parseFloat(req.replace(/[^\d.]/g, '')));
-            return `<li><a><svg class="fa d-icon svg-icon fa-width-auto svg-string" ` +
-              `width="1em" height="1em" aria-hidden="true"><use href="#${done ? 'check' : 'xmark'}"/></svg>` +
-              `<span class="item-label">${esc(n)}</span>` +
-              `<span style="margin-left:auto">${esc(cur)}${req ? ' / ' + esc(req) : ''}</span></a></li>`;
-          }).join('')
-        : panel.innerText.split('\n').map((t) => t.trim()).filter(Boolean)
-            .map((t) => `<li><a><span class="item-label">${esc(t)}</span></a></li>`).join('')) +
-      '</ul></div></div></div>';
+    const avatar = panel.querySelector('img.ldsp-avatar')?.src ?? '';
+    const name = txt('.ldsp-user-display-name') || username;
+    const handle = txt('.ldsp-user-handle');
+    const reading = txt('.ldsp-user-reading-time');
+    const level = txt('.ldsp-ring-lvl');
+    const ring = txt('.ldsp-ring-val');
+    const tabs = [...panel.querySelectorAll('button.ldsp-tab')];
+    const section = panel.querySelector('.ldsp-section.active') ?? panel;
+    const items = [...section.querySelectorAll('.ldsp-item')];
+    const updated = txt('.ldsp-footer-update');
+    const learn = panel.querySelector('a.ldsp-learn-trust-link');
+
+    // 用户行：头像 + 名字/等级一行，阅读时长一行，不截断
+    let html =
+      '<ul class="user-menu-button-profile"><li><a style="align-items:center">' +
+      (avatar ? `<img class="avatar" width="40" height="40" src="${avatar}">` : '') +
+      '<span class="item-label" style="white-space:normal;line-height:1.4">' +
+      `<strong>${esc(name)}</strong>` +
+      (handle && handle !== name ? ` <span style="color:var(--primary-medium)">${esc(handle)}</span>` : '') +
+      (level || ring
+        ? `<br>${esc(level)}${ring ? ` · 完成度 ${esc(ring)}` : ''}` : '') +
+      (reading ? `<br><span style="color:var(--primary-medium)">${esc(reading)}</span>` : '') +
+      '</span></a></li></ul>';
+
+    // 页签：Discourse 原生 nav-pills
+    if (tabs.length) {
+      html += '<ul class="nav nav-pills" style="margin:.5em 0">' +
+        tabs.map((t, i) =>
+          `<li><a data-ldsp-tab="${i}" class="${t.classList.contains('active') ? 'active' : ''}">` +
+          `${esc(t.querySelector('.ldsp-tab-label')?.textContent.trim() ?? t.textContent.trim())}</a></li>`
+        ).join('') + '</ul>';
+    }
+
+    if (items.length) {
+      // 要求行：左状态图标+名称，右当前/要求，下方原生色进度条
+      html += '<ul class="user-menu-button-profile">' + items.map((it) => {
+        const n = it.querySelector('.ldsp-item-name')?.textContent.trim() ?? '';
+        const val = it.querySelector('.ldsp-item-val')?.textContent.trim() ?? '';
+        const done = it.classList.contains('met');
+        const fill = it.querySelector('.ldsp-bar-fill')?.style.width || (done ? '100%' : '0%');
+        return '<li><a style="flex-wrap:wrap;row-gap:.35em">' +
+          `<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ` +
+          `aria-hidden="true" style="color:var(--${done ? 'success' : 'danger'})">` +
+          `<use href="#${done ? 'check' : 'xmark'}"/></svg>` +
+          `<span class="item-label">${esc(n)}</span>` +
+          `<span style="margin-left:auto;font-variant-numeric:tabular-nums">${esc(val)}</span>` +
+          '<span style="flex-basis:100%;height:4px;border-radius:2px;' +
+          'background:var(--primary-low)">' +
+          `<span style="display:block;height:100%;border-radius:2px;width:${esc(fill)};` +
+          `background:var(--${done ? 'success' : 'tertiary'})"></span></span>` +
+          '</a></li>';
+      }).join('') + '</ul>';
+    } else {
+      // 趋势/排行/我的：当前页签的文本逐行呈现，可换行不截断
+      const lines = section.innerText.split('\n').map((t) => t.trim()).filter(Boolean);
+      html += '<ul class="user-menu-button-profile">' +
+        (lines.length
+          ? lines.map((t) =>
+              `<li><a><span class="item-label" style="white-space:normal">${esc(t)}</span></a></li>`).join('')
+          : '<li><a><span class="item-label">加载中…</span></a></li>') +
+        '</ul>';
+    }
+
+    if (learn || updated) {
+      html += '<ul class="user-menu-button-profile"><li><a ' +
+        (learn ? `href="${esc(learn.href)}" target="_blank" rel="noopener"` : '') +
+        '><span class="item-label" style="white-space:normal;color:var(--primary-medium)">' +
+        `${esc(learn?.textContent.trim() ?? '')}${updated ? `　${esc(updated)}` : ''}` +
+        '</span></a></li></ul>';
+    }
+    ldspMenu.innerHTML = wrap(html);
     ldspMenu.querySelectorAll('[data-ldsp-tab]').forEach((a) => {
       a.addEventListener('click', () => {
-        panel.querySelectorAll('.ldsp-tab')[+a.dataset.ldspTab]?.click();
+        panel.querySelectorAll('button.ldsp-tab')[+a.dataset.ldspTab]?.click();
         setTimeout(renderLdsp, 400);
         setTimeout(renderLdsp, 1200);
       });
@@ -317,8 +350,8 @@ const setupHeader = () => {
   };
   ldspLi.querySelector('button').addEventListener('click', () => {
     const panel = document.getElementById('ldsp-panel');
-    if (panel?.classList.contains('collapsed')) {
-      panel.querySelector('.ldsp-toggle')?.click(); // 展开以加载数据（面板本身隐藏）
+    if (panel && !panel.querySelector('.ldsp-item')) {
+      document.getElementById('ldsp-toggle')?.click(); // 触发它加载数据（面板本身隐藏）
     }
     ldspMenu.hidden = !ldspMenu.hidden;
     if (!ldspMenu.hidden) {
