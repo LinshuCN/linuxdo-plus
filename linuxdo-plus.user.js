@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.1
+// @version      7.5.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -423,17 +423,22 @@ const setupHeader = () => {
   // 并置标志让头像 capture 放行这一次。
   let suppressAvatarSwitch = false;
   const closeNativeMenu = () => {
-    if (!document.querySelector('.d-header .user-menu:not(#ldplus-panel)')) return;
+    const menu = document.querySelector('.d-header .user-menu:not(#ldplus-panel)');
+    if (!menu) return;
     notifMode = false;
+    const fallbackClick = () => {
+      suppressAvatarSwitch = true;
+      document.getElementById('toggle-current-user')?.click();
+      suppressAvatarSwitch = false;
+    };
     try {
       const header = svc('service:header');
       if (!header) throw new Error('no container');
       header.userVisible = false;
-    } catch {
-      suppressAvatarSwitch = true;
-      document.getElementById('toggle-current-user')?.click();
-      suppressAvatarSwitch = false;
-    }
+      // 置 false 后菜单节点应被 Ember 移除；还在就说明服务状态与
+      // 渲染脱节（实机 Esc 关不掉），兜底合成点头像 toggle 关。
+      setTimeout(() => { if (menu.isConnected) fallbackClick(); }, 80);
+    } catch { fallbackClick(); }
   };
   notifLi.addEventListener('pointerdown', () => {
     bellWasNotif = !!document.querySelector(
@@ -737,6 +742,8 @@ const setupHeader = () => {
       setPanel(false);
     }
   });
+  // capture 阶段监听：冒泡阶段会被站点键盘快捷键等 handler
+  // stopPropagation 截断，实机表现为 Esc 关不掉通知。
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     // 焦点在输入框/编辑器/聊天输入里时不抢 Esc（原生语义优先）
@@ -750,7 +757,7 @@ const setupHeader = () => {
       const search = svc('service:search');
       if (search?.visible) { search.visible = false; search.highlightTerm = ''; }
     } catch {}
-  });
+  }, true);
 
   // 聊天挪移版：点顶栏聊天图标直接开原生抽屉（CSS 已把抽屉搬到顶栏下、
   // 底栏 .c-footer 改右侧竖栏），不再自写频道下拉。未读圆点在原生图标上保留。
