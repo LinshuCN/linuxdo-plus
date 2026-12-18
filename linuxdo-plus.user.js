@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.11
+// @version      7.0.12
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -34,51 +34,63 @@ document.documentElement.append(
               overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
               display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
-            #ldplus-panel.ldplus-wide{width:440px}
-            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;overflow-x:hidden;
+            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:0;overflow-y:auto;overflow-x:hidden;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
-            .ldplus-rail{order:2;width:46px;flex:none;margin-left:auto;align-self:stretch;
+            /* 侧栏照原生 .user-menu.revamped .tabs-list 参数：
+               按钮 padding .375em、圆角 0；图标 padding .5em、圆角
+               var(--d-border-radius)、色 var(--primary-medium)；选中只染
+               图标底色块，悬停只染图标底 var(--d-hover) */
+            .ldplus-rail{order:2;flex:none;margin-left:auto;align-self:stretch;
               border-left:1px solid var(--content-border-color);
-              display:flex;flex-direction:column;align-items:center;padding:.5em 0;gap:4px}
-            .ldplus-rail-bottom{display:flex;flex-direction:column;align-items:center;gap:4px}
-            .ldplus-tab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
-              border:0;border-radius:var(--d-border-radius);background:transparent;
-              color:var(--primary-medium);cursor:pointer;font-size:1rem}
-            .ldplus-tab:hover{background:var(--hover)}
-            .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
+              display:flex;flex-direction:column}
+            .ldplus-tab{display:flex;border:0;border-radius:0;background:transparent;
+              padding:.375em;cursor:pointer;font-size:1rem}
+            .ldplus-tab svg{box-sizing:content-box;width:1em;height:1em;
+              padding:.5em;border-radius:var(--d-border-radius);
+              color:var(--primary-medium)}
+            .ldplus-tab.on svg{color:var(--d-sidebar-active-color);
+              background-color:var(--d-sidebar-active-background)}
+            .ldplus-tab:not(.on):hover svg{background-color:var(--d-hover)}
             /* 收藏列表：原生 quick-access 行语言（整行悬停、头像+标题） */
-            .ldplus-bm{display:flex;gap:.6em;align-items:flex-start;padding:.5em 1rem;
+            .ldplus-bm{display:flex;align-items:center;padding:.5em 1rem;
               color:var(--primary)!important;text-decoration:none!important}
-            .ldplus-bm:hover{background:var(--hover)}
-            .ldplus-bm img{border-radius:50%;flex:none;margin-top:.1em}
-            .ldplus-bm-t{line-height:1.4;word-break:break-word}
-            .ldplus-bm-u{color:var(--primary-medium);font-size:var(--font-down-1)}
-            .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
+            .ldplus-bm:hover{background-color:var(--d-hover)}
+            .ldplus-bm img{border-radius:50%;flex:none;width:2em;height:2em;
+              margin:.3em 1em auto 0}
+            .ldplus-bm-u{font-weight:bold;color:var(--primary)}
+            .ldplus-bm-t{color:var(--primary);overflow-wrap:break-word}
+            /* 原生 .show-all：整宽底条 */
+            .ldplus-showall{display:flex;justify-content:center;align-items:center;
+              min-height:30px;color:var(--primary-med-or-secondary-high)!important;
+              background:var(--blend-primary-secondary-5);text-decoration:none!important}
+            .ldplus-showall:hover{color:var(--primary)!important;
+              background:var(--primary-low)}
+            .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
             .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
             .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em;box-sizing:border-box}
             #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
               background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
-              text-decoration:none!important;border-radius:4px;padding:.45em .55em;font-size:.93em;
+              text-decoration:none!important;border-radius:var(--d-border-radius);padding:.45em .55em;font-size:var(--font-down-1);
               display:flex;align-items:center;justify-content:center;gap:.32em;
               white-space:nowrap;overflow:hidden;line-height:1.35}
-            #ldplus-panel .ldplus-score:hover{background:var(--hover,#e9e9e9)!important;
+            #ldplus-panel .ldplus-score:hover{background:var(--d-hover)!important;
               color:var(--primary)!important;text-decoration:none!important}
             .ldplus-score b{font-weight:600;font-variant-numeric:tabular-nums}
             .ldplus-table{width:100%;border-collapse:collapse}
             .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
-              font-size:var(--font-down-1);padding:.45em 1rem;
+              font-size:var(--font-down-1);padding:.5em 1rem;
               border-top:1px solid var(--content-border-color);
-              border-bottom:2px solid var(--content-border-color)}
-            .ldplus-table td{padding:.4em 1rem}
-            .ldplus-table tr:hover td{background:var(--hover)}
+              border-bottom:1px solid var(--content-border-color)}
+            .ldplus-table td{padding:.5em 1rem}
+            .ldplus-table tr:hover td{background-color:var(--d-hover)}
             .ldplus-table .num{text-align:right;font-variant-numeric:tabular-nums}
             .ldplus-empty,.ldplus-note{padding:.6em 1rem;color:var(--primary-medium);
               font-size:var(--font-down-1)}
             .ldplus-warn{margin:.6em 1rem .2em;padding:.5em .7em;
-              background:var(--highlight-low,var(--hover));color:var(--primary);
+              background:var(--highlight-low,var(--d-hover));color:var(--primary);
               border-left:3px solid var(--highlight,var(--tertiary));
               border-radius:var(--d-border-radius);font-size:var(--font-down-1);line-height:1.5}
-            .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .2em;
+            .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .7em;
               color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
       .d-header .home-logo-wrapper-outlet{transform:translateX(-2.7rem)}
@@ -497,10 +509,9 @@ const setupHeader = () => {
     if (!bookmarks.length) return '<div class="ldplus-empty">暂无收藏</div>';
     return bookmarks.map((x) =>
       `<a class="ldplus-bm" href="${esc(x.url)}">` +
-      (x.avatar ? `<img width="24" height="24" src="${esc(x.avatar.replace('{size}', '48'))}">` : '') +
-      `<span><span class="ldplus-bm-t">${esc(x.title)}</span>` +
-      (x.user ? `<div class="ldplus-bm-u">${esc(x.user)}</div>` : '') +
-      '</span></a>').join('');
+      (x.avatar ? `<img src="${esc(x.avatar.replace('{size}', '64'))}">` : '') +
+      '<span>' + (x.user ? `<div class="ldplus-bm-u">${esc(x.user)}</div>` : '') +
+      `<div class="ldplus-bm-t">${esc(x.title)}</div></span></a>`).join('');
   };
 
   const TABS = [
@@ -518,43 +529,31 @@ const setupHeader = () => {
       ? `更新于 ${new Date(ext.ts).toTimeString().slice(0, 5)}` : '';
     panel.innerHTML =
       '<div class="ldplus-main">' +
-      '<div class="ldplus-hd">' +
-      (avatar ? `<img class="avatar" width="36" height="36" src="${esc(avatar)}">` : '') +
-      `<div><b>${esc(username)}</b><div class="ldplus-sub">${esc(sub)}</div></div></div>` +
-      (tab === 'reqs' ? scoreRow() : '') + body +
-      `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
       (tab === 'bookmarks'
-        ? `<a href="/u/${encodeURIComponent(username)}/activity/bookmarks">查看全部收藏</a>`
-        : '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a>') +
-      '</div>' +
+        // 收藏页就用原生收藏页：只有原生书签列表 + 原生 show-all 底条，
+        // 不叠头部/卡片/更新时间
+        ? body +
+          `<a class="ldplus-showall" href="/u/${encodeURIComponent(username)}/activity/bookmarks">查看全部收藏</a>`
+        : '<div class="ldplus-hd">' +
+          (avatar ? `<img class="avatar" width="36" height="36" src="${esc(avatar)}">` : '') +
+          `<div><b>${esc(username)}</b><div class="ldplus-sub">${esc(sub)}</div></div></div>` +
+          scoreRow() + body +
+          `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
+          '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a></div>') +
       '</div>' +
       '<div class="ldplus-rail">' +
       TABS.map(([id, label, icon]) =>
         `<button class="ldplus-tab${tab === id ? ' on' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
         `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
       ).join('') +
-      '<div style="flex:1"></div>' +
-      '<div class="ldplus-rail-bottom">' +
-      '<button class="ldplus-tab" data-act="refresh" title="刷新" aria-label="刷新">' +
-      '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#arrows-rotate"/></svg></button>' +
-      '<button class="ldplus-tab" data-act="width" title="切换面板宽度" aria-label="切换面板宽度">' +
-      '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#gear"/></svg></button>' +
-      '</div></div>';
+      '</div>';
     panel.querySelectorAll('[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         tab = b.dataset.tab;
         if (tab === 'bookmarks' && !bookmarks) fetchBookmarks();
         render();
       }));
-    panel.querySelector('[data-act=refresh]')?.addEventListener('click', () => {
-      requestExt(true); fetchSummary(); if (tab === 'bookmarks') fetchBookmarks();
-    });
-    panel.querySelector('[data-act=width]')?.addEventListener('click', () => {
-      const wide = panel.classList.toggle('ldplus-wide');
-      localStorage.setItem('ldplus-panel-wide', wide ? '1' : '');
-    });
   };
-  if (localStorage.getItem('ldplus-panel-wide')) panel.classList.add('ldplus-wide');
 
   const setPanel = (open) => {
     panel.hidden = !open;
