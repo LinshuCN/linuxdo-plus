@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.4
+// @version      7.0.5
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -23,6 +23,10 @@ document.documentElement.append(
       :is([data-section-name=categories],[data-section-name=tags],
           [data-section-name^=chat-]),.user-menu .menu-tabs-container { display:none!important }
       .user-menu.sb-notif .menu-tabs-container{display:flex!important}
+      /* 通知下拉只留通知相关页签：删收藏、个人资料（顶栏独立书签/头像按钮不动，
+         头像模式不带 sb-notif，程序点击 profile 页签不受影响） */
+      .user-menu.sb-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
+        {display:none!important}
             #ldsp-panel{display:none!important}
             #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
               width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
