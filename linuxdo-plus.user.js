@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.0
+// @version      7.0.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -25,13 +25,16 @@ document.documentElement.append(
       .user-menu.sb-notif .menu-tabs-container{display:flex!important}
             #ldsp-panel{display:none!important}
             #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
-              width:372px;max-width:calc(100vw - 1rem);
+              width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
-              overflow-y:auto;z-index:1000;display:flex;padding:0}
+              overflow:hidden;z-index:1000;padding:0!important;
+              display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
             #ldplus-panel.ldplus-wide{width:440px}
-            .ldplus-main{flex:1;min-width:0;padding:.5em 0}
-            .ldplus-rail{width:46px;flex:none;border-left:1px solid var(--content-border-color);
+            .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;
+              max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
+            .ldplus-rail{order:2;width:46px;flex:none;margin-left:auto;align-self:stretch;
+              border-left:1px solid var(--content-border-color);
               display:flex;flex-direction:column;align-items:center;padding:.5em 0;gap:4px}
             .ldplus-tab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
               border:0;border-radius:var(--d-border-radius);background:transparent;
@@ -55,6 +58,10 @@ document.documentElement.append(
             .ldplus-table .num{text-align:right;font-variant-numeric:tabular-nums}
             .ldplus-empty,.ldplus-note{padding:.6em 1rem;color:var(--primary-medium);
               font-size:var(--font-down-1)}
+            .ldplus-warn{margin:.6em 1rem .2em;padding:.5em .7em;
+              background:var(--highlight-low,var(--hover));color:var(--primary);
+              border-left:3px solid var(--highlight,var(--tertiary));
+              border-radius:var(--d-border-radius);font-size:var(--font-down-1);line-height:1.5}
             .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .2em;
               border-top:1px solid var(--content-border-color);
               color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
@@ -314,7 +321,14 @@ const setupHeader = () => {
     try {
       const r = await fetch0(`/u/${encodeURIComponent(username)}/summary.json`,
         { credentials: 'include' });
-      if (r.ok) summary = (await r.json()).user_summary ?? summary;
+      if (r.ok) {
+        const j = await r.json();
+        // trust_level 在响应的 user 里，user_summary 里没有，合并进来
+        if (j.user_summary) {
+          summary = { ...j.user_summary,
+            trust_level: j.user?.trust_level ?? j.user_summary.trust_level };
+        }
+      }
     } catch {}
     if (!panel.hidden) render();
   };
@@ -352,16 +366,18 @@ const setupHeader = () => {
   const levelInfo = () => {
     const c = ext?.connect;
     const level = c?.level ?? summary?.trust_level ?? null;
-    const target = c?.target ?? (level !== null && level < 3 ? level + 1 : null);
-    const { items } = reqItems();
+    const target = c?.target ?? (level !== null && level < 4 ? level + 1 : null);
+    const { items, partial } = reqItems();
     const pct = items.length
       ? Math.round((items.filter((i) => i.met).length / items.length) * 100) : null;
-    return { level, target, pct };
+    return { level, target, pct, partial };
   };
   const readingText = () => {
     const s = summary?.time_read;
     if (!s) return '';
-    return s >= 3600 ? `阅读 ${(s / 3600).toFixed(1)} 小时` : `阅读 ${Math.round(s / 60)} 分钟`;
+    // summary 的 time_read 是累计值，不是今日阅读，标注清楚免得和 LDStatus 口径混
+    return s >= 3600 ? `累计阅读 ${(s / 3600).toFixed(1)} 小时`
+      : `累计阅读 ${Math.round(s / 60)} 分钟`;
   };
 
   const scoreRow = () => {
@@ -391,7 +407,8 @@ const setupHeader = () => {
         `<td class="num">${fmt(i.cur)}</td>` +
         `<td class="num" style="color:var(--primary-medium)">${fmt(i.req)}</td></tr>`
       ).join('') + '</table>' +
-      (partial ? '<div class="ldplus-note">Connect 数据未拿到，仅显示可由本站接口核对的项</div>' : '');
+      (partial ? '<div class="ldplus-warn">⚠ Connect 数据未拿到：以上为本站接口兜底的 6 项，' +
+        '数值口径与 Connect 可能不一致（如访问天数）。安装新版加载器后将显示完整 12 项。</div>' : '');
   };
 
   const trendHtml = () => {
@@ -431,7 +448,7 @@ const setupHeader = () => {
       ['已读帖子', summary.posts_read_count], ['发帖/回复', summary.post_count],
       ['发起话题', summary.topic_count], ['送出赞', summary.likes_given],
       ['获赞', summary.likes_received], ['书签', summary.bookmark_count],
-      ['阅读时长', readingText().replace('阅读 ', '')],
+      ['累计阅读时长', readingText().replace('累计阅读 ', '')],
     ].filter(([, v]) => v !== undefined && v !== '');
     return '<table class="ldplus-table">' + rows.map(([k, v]) =>
       `<tr><td>${k}</td><td class="num">${typeof v === 'number' ? fmt(v) : esc(v)}</td></tr>`
@@ -443,11 +460,11 @@ const setupHeader = () => {
     ['rank', '排行', 'trophy'], ['me', '我的', 'user'],
   ];
   const render = () => {
-    const { level, target, pct } = levelInfo();
+    const { level, target, pct, partial } = levelInfo();
     const avatar = document.querySelector('#current-user img.avatar')?.src ?? '';
     const sub = [
       level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
-      pct !== null ? `完成度 ${pct}%` : '',
+      pct !== null ? `完成度 ${pct}%${partial ? '（兜底）' : ''}` : '',
       readingText(),
     ].filter(Boolean).join(' · ');
     const body = { reqs: reqsHtml, trend: trendHtml, rank: rankHtml, me: meHtml }[tab]();
