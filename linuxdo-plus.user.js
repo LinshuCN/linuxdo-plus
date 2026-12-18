@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.12
+// @version      7.5.13
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -21,7 +21,10 @@ document.documentElement.append(
   Object.assign(document.createElement('style'), {
     textContent: `
       :is([data-section-name=categories],[data-section-name=tags],
-          [data-section-name^=chat-]),
+          [data-section-name=chat],[data-section-name^=chat-]),
+      /* 侧栏底部原生面板切换钮（论坛/聊天面板切换）不是分区，
+         上面的分区规则藏不住它，一直漏在侧栏下方，一并藏 */
+      .sidebar__panel-switch-buttons,.sidebar__panel-switch-button,
       /* 只隐藏头像模式的页签列；通知模式(ldplus-notif)必须显示原生页签列。
          注意 :not(#id) 特异性高，隐藏规则须带 :not(.ldplus-notif) 才不误伤通知 */
       .d-header .user-menu:not(#ldplus-panel):not(.ldplus-notif) .menu-tabs-container
