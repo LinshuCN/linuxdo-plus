@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.7
+// @version      7.5.8
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -110,10 +110,12 @@ document.documentElement.append(
       .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .7em;
         color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
-      .d-header .home-logo-wrapper-outlet{transform:translateX(-2.7rem)}
+      .d-header .home-logo-wrapper-outlet{margin-left:calc(-1 * var(--d-header-padding-x))}
       .ldplus-logo{display:flex;align-items:center;gap:.5rem}
       .ldplus-logo picture{flex:none;line-height:0}
-      .ldplus-logo img{display:block;flex:none;height:2.4rem;width:2.4rem;object-fit:cover;object-position:left center}
+      .d-header .ldplus-logo #site-logo{display:block;flex:none;max-width:none;
+        height:var(--d-logo-height);width:var(--d-logo-height);
+        object-fit:cover;object-position:left center}
       .ldplus-logo span{font-size:1.65rem;line-height:1;font-weight:700;color:var(--primary);white-space:nowrap}
       .ldplus-handle{flex:none;padding:0 6px 0 2px;opacity:.45;user-select:none;
         display:flex;align-items:center}
@@ -208,9 +210,9 @@ const setup = () => {
   setupHeader();
   ensureHeaderOrder();
   decorateChat();
-  // logo：保留原生 picture/img（srcset 与明暗/小图切换都归站点管），
-  // 只包一层加放大文字。旧做法复制 currentSrc 造新 img，源未就绪或
-  // 站点换图时新 img 会裂图、图标丢失。
+  // logo：原生是单张宽图（图标+文字），保留 picture/img（明暗/小图切换
+  // 归站点管），CSS 方裁只露左侧图标再加放大文字；裁切选择器须压过
+  // 原生 .d-header #site-logo，否则宽图整张露出与自加文字重复。
   const logo = document.getElementById('site-logo');
   if (logo && !logo.closest('.ldplus-logo')) {
     const pic = logo.closest('picture') ?? logo;
