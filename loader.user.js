@@ -1,12 +1,13 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.2.0
+// @version      7.3.0
 // @description  加载器：缓存版同步注入页面上下文，后台拉新版，有更新自动刷新一次
 // @match        https://linux.do/*
 // @run-at       document-start
 // @grant        GM_xmlhttpRequest
 // @grant        unsafeWindow
+// @grant        GM_addElement
 // @connect      cdn.jsdelivr.net
 // @connect      raw.githubusercontent.com
 // ==/UserScript==
@@ -20,6 +21,8 @@
   var CACHE_KEY = 'linuxdo-plus-cache';
   var ran = false;
   function run(code, from) {
+    try { GM_addElement('script', { textContent: code }); ran = true; console.log('[LINUX DO Plus] GM_addElement from', from); return; }
+    catch (e) { console.error('[LINUX DO Plus] GM_addElement failed', e); }
     try { unsafeWindow.eval(code); ran = true; console.log('[LINUX DO Plus] ran in page from', from); return; }
     catch (e) { console.error('[LINUX DO Plus] page eval failed', e); }
     try {
