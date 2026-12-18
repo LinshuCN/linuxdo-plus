@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.6
+// @version      7.0.7
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -28,23 +28,37 @@ document.documentElement.append(
       .user-menu.sb-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
         {display:none!important}
             #ldsp-panel{display:none!important}
+            /* 面板/侧栏参数照搬 Discourse menu-panel.scss：
+               .menu-panel 边框/阴影/底色 + .user-menu.revamped .tabs-list 页签列 */
             #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
               width:372px;max-width:calc(100vw - 1rem);height:auto!important;min-height:0!important;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
               overflow-x:hidden;overflow-y:hidden;z-index:1000;padding:0!important;
+              border:1px solid var(--content-border-color);
+              border-radius:var(--d-border-radius);
+              box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
+              background-color:var(--secondary);
               display:flex!important;flex-direction:row!important;align-items:stretch!important}
             #ldplus-panel[hidden]{display:none!important}
             #ldplus-panel.ldplus-wide{width:440px}
             .ldplus-main{order:1;flex:1 1 auto;min-width:0;padding:.5em 0;overflow-y:auto;overflow-x:hidden;
               max-height:calc(100dvh - var(--header-offset,4rem) - 1rem)}
-            .ldplus-rail{order:2;width:46px;flex:none;margin-left:auto;align-self:stretch;
+            /* 原生 .menu-tabs-container + .tabs-list：列本身无内边距/间距，
+               按钮 padding .375em、图标 padding .5em，选中/悬停只染图标底 */
+            .ldplus-rail{order:2;flex:none;margin-left:auto;align-self:stretch;
               border-left:1px solid var(--content-border-color);
-              display:flex;flex-direction:column;align-items:center;padding:.5em 0;gap:4px}
-            .ldplus-tab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
-              border:0;border-radius:var(--d-border-radius);background:transparent;
-              color:var(--primary-medium);cursor:pointer;font-size:1rem}
-            .ldplus-tab:hover{background:var(--hover)}
-            .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
+              display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+            .ldplus-rail-bottom{border-top:1px solid var(--content-border-color);
+              display:flex;flex-direction:column}
+            .ldplus-tab{display:flex;position:relative;border:0;border-radius:0;
+              padding:.375em;background:transparent;cursor:pointer;font-size:1rem}
+            .ldplus-tab .d-icon{border-radius:var(--d-border-radius);
+              color:var(--primary-medium);padding:.5em}
+            .ldplus-tab.on .d-icon{color:var(--d-sidebar-active-color);
+              background-color:var(--d-sidebar-active-background)}
+            .ldplus-tab:not(.on):hover,.ldplus-tab:not(.on):focus-visible{background:none}
+            .ldplus-tab:not(.on):hover .d-icon,
+            .ldplus-tab:not(.on):focus-visible .d-icon{background-color:var(--d-hover)}
             .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
             .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
             .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em;box-sizing:border-box}
@@ -282,10 +296,35 @@ const setupHeader = () => {
     '<button class="btn no-text btn-icon icon btn-flat" title="通知" aria-label="通知" type="button">' +
     '<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ' +
     'aria-hidden="true"><use href="#bell"/></svg></button>';
+  // 原生切换逻辑（header.gjs 单状态 + d-close-on-click-outside 在
+  // pointerdown 关闭）：点哪个直接切到哪个，同按钮再点才关。
+  // 铃铛与头像共用原生 user-menu，靠模式切换而非 toggle 开合：
+  // 菜单开着且在个人资料模式时点铃铛，原地切通知模式，不关菜单。
+  let closePanel = () => {};
   notifLi.querySelector('button').addEventListener('click', () => {
-    notifMode = true;
-    document.getElementById('toggle-current-user')?.click();
+    const menu = document.querySelector('.user-menu');
+    if (menu && !menu.classList.contains('sb-notif')) {
+      notifMode = true;
+      menu.classList.add('sb-notif');
+      document.getElementById('user-menu-button-all-notifications')?.click();
+    } else {
+      notifMode = !menu;
+      document.getElementById('toggle-current-user')?.click();
+    }
   });
+  // 头像同理：通知模式下点头像原地切个人资料，不关菜单；
+  // 其余情况交给原生 toggle（开/关）。capture 抢在 Ember 处理前。
+  avatarLi.addEventListener('click', (e) => {
+    closePanel();
+    const menu = document.querySelector('.user-menu');
+    if (menu && menu.classList.contains('sb-notif')) {
+      e.preventDefault();
+      e.stopPropagation();
+      notifMode = false;
+      menu.classList.remove('sb-notif');
+      document.getElementById('user-menu-button-profile')?.click();
+    }
+  }, true);
   icons.insertBefore(notifLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
   // 等级面板（自有数据层）：数据来自加载器跨域服务（LDC/CDK/Connect）
   // + 本站 summary/leaderboard 接口，不再读 LDStatus 的 DOM。
@@ -526,11 +565,12 @@ const setupHeader = () => {
         `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
       ).join('') +
       '<div style="flex:1"></div>' +
+      '<div class="ldplus-rail-bottom">' +
       '<button class="ldplus-tab" data-act="refresh" title="刷新" aria-label="刷新">' +
       '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#arrows-rotate"/></svg></button>' +
       '<button class="ldplus-tab" data-act="width" title="切换面板宽度" aria-label="切换面板宽度">' +
       '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#gear"/></svg></button>' +
-      '</div>';
+      '</div></div>';
     panel.querySelectorAll('[data-tab]').forEach((b) =>
       b.addEventListener('click', () => {
         tab = b.dataset.tab;
@@ -547,21 +587,36 @@ const setupHeader = () => {
   };
   if (localStorage.getItem('ldplus-panel-wide')) panel.classList.add('ldplus-wide');
 
-  ldspLi.querySelector('button').addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) {
+  const setPanel = (open) => {
+    panel.hidden = !open;
+    ldspLi.classList.toggle('active', open);
+    if (open) {
       render();
       requestExt();
       fetchSummary();
     }
+  };
+  closePanel = () => { if (!panel.hidden) setPanel(false); };
+  ldspLi.querySelector('button').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!panel.hidden) { setPanel(false); return; }
+    // 原生菜单靠 pointerdown 外部关闭已先关；万一还开着，显式关掉再开面板，
+    // 一次点击完成切换，不出现先关后开要点的两段式。
+    if (document.querySelector('.user-menu')) {
+      notifMode = false;
+      document.getElementById('toggle-current-user')?.click();
+    }
+    setPanel(true);
   });
-  document.addEventListener('click', (e) => {
+  // 照搬原生 d-close-on-click-outside：pointerdown 阶段关闭，
+  // 这样点其他顶栏按钮时面板先关、按钮 click 随即开新下拉，一次完成。
+  document.addEventListener('pointerdown', (e) => {
     if (!panel.hidden && !panel.contains(e.target) && !ldspLi.contains(e.target)) {
-      panel.hidden = true;
+      setPanel(false);
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') panel.hidden = true;
+    if (e.key === 'Escape') closePanel();
   });
   icons.insertBefore(ldspLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
   for (const [icon, label, path] of headerButtons) {
