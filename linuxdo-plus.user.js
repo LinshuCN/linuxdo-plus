@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.3.3
+// @version      7.3.4
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -48,16 +48,35 @@ document.documentElement.append(
       /* 宽高来源：组件内联 style（chatDrawerSize 拖拽尺寸存 localStorage），
          width/height 的 !important 若被主题更高特异性规则压过会失效，
          故再加 max-width/max-height 硬上限封顶内联值。 */
+      /* 宽同原生下拉：quick-access 320px + 页签列约44px（menu-panel.scss） */
       html body .chat-drawer-outlet-container .chat-drawer{
-        width:min(400px,calc(100vw - 10px))!important;
-        max-width:min(400px,calc(100vw - 10px))!important;
+        width:min(364px,calc(100vw - 10px))!important;
+        max-width:min(364px,calc(100vw - 10px))!important;
         height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
         max-height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
         flex:none!important;animation:float-down 250ms ease}
       .chat-drawer.is-collapsed{height:auto!important}
-      .chat-drawer .chat-drawer-container{border-bottom:1px solid var(--content-border-color)!important;
+      /* 外壳照抄 .menu-panel：1px 边框、--secondary 底、--shadow-dropdown
+         阴影、--d-border-radius 四角（原生抽屉只有上两角大圆角、无底边） */
+      .chat-drawer .chat-drawer-container{--shadow-dropdown:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
+        background:var(--secondary);border:1px solid var(--content-border-color)!important;
         border-radius:var(--d-border-radius)!important;
-        box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a!important}
+        box-shadow:var(--shadow-dropdown)!important}
+      /* 去掉最上面横条：列表路由（有 .c-footer 页签）的 c-navbar 整行隐藏，
+         原生下拉也没有标题行；带输入框/筛选的搜索页保留（功能必需）。
+         会话页头部（返回/频道名）不在此列，保留原生样式。 */
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container:not(:has(input,.c-navbar__filter))
+        {display:none!important}
+      /* 频道行对齐原生下拉行：悬停 --d-hover（原生抽屉行是 --primary-very-low）、
+         去掉行间底边线（通知行无分隔线）；行高/头像30px/字号本就是原生抽屉规格不动。
+         分组标题去掉抽屉版 1.5rem 大上距，回到 common 版 .5rem 1rem。 */
+      .chat-drawer .channels-list-container .chat-channel-row{border-bottom:none!important}
+      .chat-drawer .channels-list-container .chat-channel-row:hover{background:var(--d-hover)}
+      .chat-drawer .channels-list-container .chat-channel-divider{
+        padding:.5rem 1rem!important;font-size:var(--font-down-1)}
+      /* 输入区底距同原生下拉 panel-body-bottom 的 .75em；输入框边框/圆角
+         本就是原生 chat-composer 规格（--d-chat-input-*），不动 */
+      .chat-drawer .chat-composer__wrapper{padding-bottom:.75em}
       .chat-drawer .chat-drawer-resizer{display:none!important}
       /* 底栏改侧栏：原生 .c-footer 是频道/私信/话题串/搜索页签导航
          （chat-footer.gjs），原在列表路由底部横排。改 grid 让它落右侧竖排，
@@ -69,20 +88,35 @@ document.documentElement.append(
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;min-width:0}
       /* 侧栏规格同原生 tabs-list：窄列约44px、无整列背景，
          选中/悬停只染图标小底色块，不染整钮（否则成大竖条） */
+      /* 间距根源（chat-footer.scss）：容器 justify-content:space-between +
+         页签项 flex-grow:1;height:100%，竖排后三钮被拉开分布全高。
+         逐项强制覆盖：容器顶部对齐、页签项 flex:0 0 auto;height:auto。
+         列规格照抄 tabs-list：无顶部 padding、钮 .375em、图标 .5em/1em。 */
       .chat-drawer .c-footer{grid-area:rail;display:flex!important;flex-direction:column;
-        justify-content:flex-start!important;align-items:center;gap:0;width:44px;
-        box-sizing:border-box;padding:.5em 0 0;
-        border-left:1px solid var(--content-border-color);background:transparent}
-      .chat-drawer .c-footer .c-footer__item{flex:none!important;width:auto;height:auto;margin:0;
+        justify-content:flex-start!important;align-items:center;align-content:flex-start;
+        gap:0;width:44px;height:100%;box-sizing:border-box;padding:0;
+        border-top:none;border-left:1px solid var(--content-border-color);
+        background:transparent}
+      .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;width:auto;
+        height:auto!important;max-height:max-content;margin:0;
         padding:.375em!important;border-radius:0;color:var(--primary-medium);
         background:transparent!important}
-      .chat-drawer .c-footer .c-footer__item .d-icon{padding:.5em;
+      .chat-drawer .c-footer .c-footer__item .d-icon{padding:.5em;font-size:1em;
         border-radius:var(--d-border-radius);box-sizing:content-box}
+      /* 未读点位置同原生页签角标（右上 6px），不用底栏的居中偏移 */
+      .chat-drawer .c-footer .c-footer__item .c-unread-indicator{
+        top:6px;right:6px;left:auto;margin-left:0}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
       .chat-drawer .c-footer .c-footer__item.--active{color:var(--d-sidebar-active-color)}
       .chat-drawer .c-footer .c-footer__item.--active .d-icon{
+        color:var(--d-sidebar-active-color);
         background:var(--d-sidebar-active-background)}
-      .chat-drawer .c-footer .c-footer__item:hover .d-icon{background:var(--d-hover)}
+      .chat-drawer .c-footer .c-footer__item:not(.--active):hover,
+      .chat-drawer .c-footer .c-footer__item:not(.--active):focus-visible{
+        background:none!important}
+      .chat-drawer .c-footer .c-footer__item:not(.--active):hover .d-icon,
+      .chat-drawer .c-footer .c-footer__item:not(.--active):focus-visible .d-icon{
+        background:var(--d-hover)}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
       .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
