@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.10
+// @version      7.5.11
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -58,15 +58,20 @@ document.documentElement.append(
         border:1px solid var(--content-border-color)!important;
         border-radius:var(--d-border-radius)!important;
         box-shadow:var(--shadow-dropdown)!important}
-      /* 底栏改右侧页签列：grid 只定方向，列内规格全靠原生 tabs-list 类 */
+      /* 底栏改右侧页签列：grid 只定方向，列内规格全靠原生 tabs-list 类。
+         列号写死（内容 1 列、页签 2 列）+ direction:ltr：原生 tabs-list
+         靠 row-reverse 把 DOM 在前的页签翻到右边，我们挂类后若只靠
+         grid-area 命名区，方向/自动放置一变页签就会跑到左边。 */
       .chat-drawer .c-drawer-routes:has(> .c-footer){display:grid!important;
+        direction:ltr;
         grid-template:"nav nav" auto "content rail" 1fr / 1fr auto;height:100%}
-      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav}
-      .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;min-width:0}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav;grid-column:1/-1}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;grid-column:1;min-width:0}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > :not(.c-footer):not(.c-navbar-container){grid-column:1;min-width:0}
       /* c-footer 原生横排分布（space-between/flex-grow/height:100%/大图标），
          竖排后只压方向与分布，钮/图标/角标规格由 tabs-list 类渲染；
          分隔线落在列左侧（原生 quick-access 的 border-right 同值） */
-      .chat-drawer .c-footer{grid-area:rail;flex-direction:column;
+      .chat-drawer .c-footer{grid-area:rail;grid-column:2;order:2;flex-direction:column;
         justify-content:flex-start!important;gap:0;padding:0;position:static;
         border-top:none;border-left:1px solid var(--content-border-color)}
       .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;height:auto!important}
