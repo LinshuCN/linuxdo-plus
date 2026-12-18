@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.7
+// @version      7.0.8
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -48,8 +48,8 @@ document.documentElement.append(
             .ldplus-rail{order:2;flex:none;margin-left:auto;align-self:stretch;
               border-left:1px solid var(--content-border-color);
               display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
-            .ldplus-rail-bottom{border-top:1px solid var(--content-border-color);
-              display:flex;flex-direction:column}
+            /* 底部组不加分隔线：与面板底边叠出双线太丑，靠 spacer 沉底即可（Lin 定） */
+            .ldplus-rail-bottom{display:flex;flex-direction:column}
             .ldplus-tab{display:flex;position:relative;border:0;border-radius:0;
               padding:.375em;background:transparent;cursor:pointer;font-size:1rem}
             .ldplus-tab .d-icon{border-radius:var(--d-border-radius);
