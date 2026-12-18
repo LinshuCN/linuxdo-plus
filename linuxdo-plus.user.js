@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.8
+// @version      7.5.9
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -110,7 +110,7 @@ document.documentElement.append(
       .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .7em;
         color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
-      .d-header .home-logo-wrapper-outlet{margin-left:calc(-1 * var(--d-header-padding-x))}
+      .d-header .home-logo-wrapper-outlet{margin-left:calc(-1 * var(--d-header-padding-x) + 8px)}
       .ldplus-logo{display:flex;align-items:center;gap:.5rem}
       .ldplus-logo picture{flex:none;line-height:0}
       .d-header .ldplus-logo #site-logo{display:block;flex:none;max-width:none;
