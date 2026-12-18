@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.3.2
+// @version      7.3.3
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -70,9 +70,10 @@ document.documentElement.append(
       /* 侧栏规格同原生 tabs-list：窄列约44px、无整列背景，
          选中/悬停只染图标小底色块，不染整钮（否则成大竖条） */
       .chat-drawer .c-footer{grid-area:rail;display:flex!important;flex-direction:column;
-        align-items:center;gap:0;width:44px;box-sizing:border-box;padding:0;
+        justify-content:flex-start!important;align-items:center;gap:0;width:44px;
+        box-sizing:border-box;padding:.5em 0 0;
         border-left:1px solid var(--content-border-color);background:transparent}
-      .chat-drawer .c-footer .c-footer__item{flex:none;width:auto;height:auto;
+      .chat-drawer .c-footer .c-footer__item{flex:none!important;width:auto;height:auto;margin:0;
         padding:.375em!important;border-radius:0;color:var(--primary-medium);
         background:transparent!important}
       .chat-drawer .c-footer .c-footer__item .d-icon{padding:.5em;
