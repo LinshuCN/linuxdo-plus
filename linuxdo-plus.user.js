@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.0.5
+// @version      7.0.6
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -47,11 +47,11 @@ document.documentElement.append(
             .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
             .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
             .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
-            .ldplus-scores{display:flex;gap:6px;padding:0 1rem .6em;box-sizing:border-box}
+            .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em;box-sizing:border-box}
             #ldplus-panel .ldplus-score{flex:1 1 0;min-width:0;box-sizing:border-box;
               background:var(--primary-very-low,#f2f2f2)!important;color:var(--primary)!important;
-              text-decoration:none!important;border-radius:4px;padding:.45em .4em;
-              display:flex;align-items:center;justify-content:center;gap:.45em;
+              text-decoration:none!important;border-radius:4px;padding:.45em .55em;font-size:.93em;
+              display:flex;align-items:center;justify-content:center;gap:.32em;
               white-space:nowrap;overflow:hidden;line-height:1.35}
             #ldplus-panel .ldplus-score:hover{background:var(--hover,#e9e9e9)!important;
               color:var(--primary)!important;text-decoration:none!important}
