@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.2.2
+// @version      7.3.0
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -24,9 +24,9 @@ document.documentElement.append(
           [data-section-name^=chat-]),
       /* 只隐藏头像模式的页签列；通知模式(ldplus-notif)必须显示原生页签列。
          注意 :not(#id) 特异性高，隐藏规则须带 :not(.ldplus-notif) 才不误伤通知 */
-      .user-menu:not(#ldplus-panel):not(#ldplus-chat-panel):not(.ldplus-notif) .menu-tabs-container
+      .user-menu:not(#ldplus-panel):not(.ldplus-notif) .menu-tabs-container
         {display:none!important}
-      .user-menu:not(#ldplus-panel):not(#ldplus-chat-panel).ldplus-notif .menu-tabs-container
+      .user-menu:not(#ldplus-panel).ldplus-notif .menu-tabs-container
         {display:flex!important}
       /* 通知下拉只留通知相关页签：删收藏、个人资料 */
       .user-menu.ldplus-notif :is(#user-menu-button-bookmarks,#user-menu-button-profile)
@@ -34,23 +34,42 @@ document.documentElement.append(
       #ldsp-panel{display:none!important}
       /* 面板直接用原生 user-menu revamped 结构，站点 CSS 渲染侧栏/列表，
          这里只补原生没有的部分：内容滚动、三卡片、要求表 */
-      #ldplus-panel[hidden],#ldplus-chat-panel[hidden]{display:none!important}
-      #ldplus-panel .quick-access-panel,#ldplus-chat-panel .quick-access-panel{overflow-y:auto}
-      #ldplus-panel .quick-access-panel ul,#ldplus-chat-panel .quick-access-panel ul{max-height:none;overflow:visible}
-      /* 聊天下拉照搬原生抽屉频道列表规格（chat-channel-row/icon 源码）：
-         头像 --channel-list-avatar-size:30px，行 padding space-2/space-4，
-         gap .75rem，字号正文，不用 quick-access 大行 */
-      #ldplus-chat-panel .chat-channel-row{padding:var(--space-2) var(--space-4);
-        text-decoration:none}
-      #ldplus-chat-panel .chat-channel-icon{width:var(--channel-list-avatar-size,30px);
-        height:var(--channel-list-avatar-size,30px)}
-      #ldplus-chat-panel .chat-channel-icon img{width:100%;height:100%;
-        border-radius:50%;object-fit:cover}
-      .ldplus-chat-badge{margin-left:auto;flex:none;background:var(--tertiary);color:var(--secondary);
-        border-radius:999px;padding:0 .45em;font-size:var(--font-down-2);font-weight:700;line-height:1.6}
-      .ldplus-chat-badge.mention{background:var(--success)}
-      .ldplus-chat-emoji{display:flex;align-items:center;justify-content:center;width:100%;height:100%;
-        border-radius:50%;background:var(--primary-very-low);flex:none}
+      #ldplus-panel[hidden]{display:none!important}
+      #ldplus-panel .quick-access-panel{overflow-y:auto}
+      #ldplus-panel .quick-access-panel ul{max-height:none;overflow:visible}
+      /* 聊天挪移版：原生抽屉整个搬到顶栏下方（chat-drawer.scss 核实：
+         outlet 固定右下、.chat-drawer 400px、container 顶部圆角无底边）。
+         改 top 贴页眉下沿、right 与通知下拉同基准、圆角/边框/阴影同 menu-panel，
+         出现动画用原生 float-down。组件与数据全原生，只改定位。 */
+      .chat-drawer-outlet-container{top:var(--header-offset,4rem)!important;
+        bottom:auto!important;left:auto!important;right:5px!important;
+        max-height:calc(100dvh - var(--header-offset,4rem) - 10px)!important;
+        z-index:999!important}
+      .chat-drawer{width:min(400px,calc(100vw - 10px))!important;
+        height:min(620px,calc(100dvh - var(--header-offset,4rem) - 10px))!important;
+        animation:float-down 250ms ease}
+      .chat-drawer.is-collapsed{height:auto!important}
+      .chat-drawer .chat-drawer-container{border-bottom:1px solid var(--content-border-color)!important;
+        border-radius:var(--d-border-radius)!important;
+        box-shadow:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a!important}
+      .chat-drawer .chat-drawer-resizer{display:none!important}
+      /* 底栏改侧栏：原生 .c-footer 是频道/私信/话题串/搜索页签导航
+         （chat-footer.gjs），原在列表路由底部横排。改 grid 让它落右侧竖排，
+         图标列规格同原生 tabs-list（只留图标、选中底色块），内容区在左。
+         无 footer 的频道页（消息+composer）保持原纵向布局不动。 */
+      .chat-drawer .c-drawer-routes:has(> .c-footer){display:grid!important;
+        grid-template:"nav nav" auto "content rail" 1fr / 1fr auto;height:100%}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;min-width:0}
+      .chat-drawer .c-footer{grid-area:rail;display:flex!important;flex-direction:column;
+        align-items:center;gap:0;padding:.375em;border-left:1px solid var(--content-border-color);
+        background:var(--secondary)}
+      .chat-drawer .c-footer .c-footer__item{padding:.5em!important;border-radius:var(--d-border-radius);
+        color:var(--primary-medium)}
+      .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
+      .chat-drawer .c-footer .c-footer__item.--active{color:var(--d-sidebar-active-color);
+        background:var(--d-sidebar-active-background)}
+      .chat-drawer .c-footer .c-footer__item:hover{background:var(--d-hover)}
       .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.9em 1rem .6em}
       .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
       .ldplus-scores{display:flex;gap:6px;padding:0 .6rem .6em}
@@ -188,7 +207,7 @@ const setup = () => {
     wrap.append(img, text);
     (logo.closest('picture') ?? logo).replaceWith(wrap);
   }
-  const menu = document.querySelector('.user-menu:not(#ldplus-panel):not(#ldplus-chat-panel)');
+  const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
   if (menu && notifMode) {
     menu.classList.add('ldplus-notif');
   } else if (menu && menu.dataset.tabId !== 'profile') {
@@ -310,7 +329,7 @@ const setupHeader = () => {
   notifLi.querySelector('button').addEventListener('click', () => {
     closePanel();
     closeChat();
-    const menu = document.querySelector('.user-menu:not(#ldplus-panel):not(#ldplus-chat-panel)');
+    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
     if (menu && !menu.classList.contains('ldplus-notif')) {
       notifMode = true;
       menu.classList.add('ldplus-notif');
@@ -325,7 +344,7 @@ const setupHeader = () => {
   avatarLi.addEventListener('click', (e) => {
     closePanel();
     closeChat();
-    const menu = document.querySelector('.user-menu:not(#ldplus-panel):not(#ldplus-chat-panel)');
+    const menu = document.querySelector('.user-menu:not(#ldplus-panel)');
     if (menu && menu.classList.contains('ldplus-notif')) {
       e.preventDefault();
       e.stopPropagation();
@@ -587,7 +606,7 @@ const setupHeader = () => {
     if (!panel.hidden) { setPanel(false); return; }
     // 原生菜单靠 pointerdown 外部关闭已先关；万一还开着，显式关掉再开面板，
     // 一次点击完成切换，不出现先关后开要点的两段式。
-    if (document.querySelector('.user-menu:not(#ldplus-panel):not(#ldplus-chat-panel)')) {
+    if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
       notifMode = false;
       document.getElementById('toggle-current-user')?.click();
     }
@@ -604,185 +623,42 @@ const setupHeader = () => {
     if (e.key === 'Escape') closePanel();
   });
 
-  // 聊天方案B：顶栏下拉频道列表 → 点进原生抽屉。
-  // 拦截原生 .chat-header-icon 点击（保留其 DOM 与未读圆点），
-  // 下拉复用等级面板骨架（menu-panel + quick-access-panel，站点 CSS 渲染）；
-  // 真正聊天仍走原生抽屉，功能不丢。
+  // 聊天挪移版：点顶栏聊天图标直接开原生抽屉（CSS 已把抽屉搬到顶栏下、
+  // 底栏 .c-footer 改右侧竖栏），不再自写频道下拉。未读圆点在原生图标上保留。
+  // 这里只做切换协调：开抽屉前关等级面板/原生菜单；点其他顶栏按钮、
+  // 外部 pointerdown、Esc 关抽屉（原生关闭只是隐藏，草稿保留）。
   const chatIcon = icons.querySelector('.chat-header-icon');
   if (chatIcon) {
     const chatLi = chatIcon.closest('li') ?? chatIcon;
     const nativeChatBtn = chatIcon.matches('button,a')
       ? chatIcon : chatIcon.querySelector('button,a') ?? chatIcon;
-    const chatPanel = document.createElement('div');
-    chatPanel.className = 'menu-panel drop-down user-menu revamped show-avatars';
-    chatPanel.id = 'ldplus-chat-panel';
-    chatPanel.hidden = true;
-    (icons.closest('.panel') ?? document.body).append(chatPanel);
-    let channels = null; // null=未拉，[]=空/失败
-    let channelsAt = 0;
-    let allowNativeChat = false;
     const drawerOpen = () => {
       if (document.documentElement.classList.contains('has-chat')) return true;
       const d = document.querySelector('.chat-drawer');
       return !!d && getComputedStyle(d).display !== 'none' &&
         d.getBoundingClientRect().width > 0;
     };
-    const openDrawer = () => {
-      if (drawerOpen()) return;
-      allowNativeChat = true;
-      nativeChatBtn.click();
-      allowNativeChat = false;
-    };
-    const normChannel = (c, dm, track) => {
-      const users = c.chatable?.users ?? c.users ??
-        c.direct_message_users ?? c.chatable_users ?? [];
-      const others = users.filter((u) => u.username !== username);
-      const t = track.get(c.id) ?? c.tracking ?? {};
-      return {
-        id: c.id,
-        slug: c.slug ?? c.chatable?.slug ?? '',
-        title: c.title || c.name ||
-          others.map((u) => u.username).join(', ') || (dm ? '私信' : '频道'),
-        emoji: c.emoji ?? '',
-        avatar: others[0]?.avatar_template ?? '',
-        unread: t.unread_count ?? 0,
-        mentions: t.mention_count ?? t.mentions_count ?? 0,
-        last: Date.parse(c.last_message_sent_at ?? c.last_message_at ??
-          c.updated_at ?? 0) || 0,
-      };
-    };
-    const fetchChannels = async () => {
-      if (channels && Date.now() - channelsAt < 60 * 1000) return;
+    closeChat = () => {
+      if (!drawerOpen()) return;
       try {
-        const r = await fetch0('/chat/api/me/channels', { credentials: 'include' });
-        if (!r.ok) throw new Error(r.status);
-        const j = await r.json();
-        const track = new Map();
-        const tr = j.tracking ?? {};
-        if (Array.isArray(tr)) {
-          tr.forEach((t) => track.set(t.chat_channel_id ?? t.channel_id ?? t.id, t));
-        } else {
-          Object.entries(tr).forEach(([id, t]) => track.set(Number(id), t));
-        }
-        channels = [
-          ...(j.direct_message_channels ?? []).map((c) => normChannel(c, true, track)),
-          ...(j.public_channels ?? []).map((c) => normChannel(c, false, track)),
-        ].sort((a, b) =>
-          (b.mentions > 0) - (a.mentions > 0) ||
-          (b.unread > 0) - (a.unread > 0) || b.last - a.last);
-        channelsAt = Date.now();
-      } catch { channels = channels ?? []; }
-      if (!chatPanel.hidden) renderChat();
+        const ev = window.Discourse?.__container__?.lookup('service:app-events');
+        if (ev) { ev.trigger('chat:toggle-close'); return; }
+        throw new Error('no container');
+      } catch { nativeChatBtn.click(); }
     };
-    const renderChat = () => {
-      const list = !channels
-        ? '<div class="ldplus-empty">加载中…</div>'
-        : !channels.length
-          ? '<div class="ldplus-empty">暂无频道</div>'
-          // 原生抽屉频道行结构：chat-channel-row/__content/__info + chat-channel-icon
-          : '<div class="channels-list">' + channels.map((c, i) =>
-            `<a class="chat-channel-row${c.unread ? ' has-unread' : ''}" href="#" data-channel="${i}">` +
-            '<span class="chat-channel-row__content">' +
-            (c.avatar
-              ? `<span class="chat-channel-icon"><img class="avatar" src="${esc(c.avatar.replace('{size}', '64'))}"></span>`
-              : `<span class="chat-channel-icon"><span class="ldplus-chat-emoji">${esc(c.emoji || '#')}</span></span>`) +
-            '<span class="chat-channel-row__info"><span class="chat-channel-row__name-container">' +
-            `<span class="chat-channel-name"><span class="chat-channel-name__label">${esc(c.title)}</span></span>` +
-            '</span>' +
-            (c.unread
-              ? `<span class="ldplus-chat-badge${c.mentions ? ' mention' : ''}">` +
-                `${c.mentions ? '@' : ''}${fmt(c.unread)}</span>`
-              : '') +
-            '</span></span></a>').join('') + '</div>';
-      chatPanel.innerHTML =
-        '<div class="panel-body"><div class="panel-body-contents">' +
-        '<div class="quick-access-panel">' + list +
-        '<div class="panel-body-bottom"><div class="show-all">' +
-        '<button class="btn" type="button" data-open-chat>打开聊天</button>' +
-        '</div></div></div></div></div>';
-    };
-    const setChat = (open) => {
-      chatPanel.hidden = !open;
-      chatLi.classList.toggle('active', open);
-      if (open) { renderChat(); fetchChannels(); }
-    };
-    closeChat = () => { if (!chatPanel.hidden) setChat(false); };
-    // 点频道：走原生正式路径——SPA 内导航到 /chat/c/... 时，
-    // chat 路由 beforeModel 会拦截并 trigger chat:open-url，抽屉直接定位频道；
-    // 整页 location.href 是 fullPageReload，不拦截，才会跳全屏（旧做法的坑）。
-    // 先试 appEvents 直发 chat:open-url（抽屉组件监听的正式事件），
-    // 拿不到容器就点一个真实内部链接让 Ember 路由拦截；
-    // 两者都以抽屉 data-chat-channel-id 命中为准验收，最后才整页兜底。
-    const openChannel = (c) => {
-      setChat(false);
-      const url = `/chat/c/${c.slug || '-'}/${c.id}`;
-      const located = () =>
-        document.querySelector('.chat-drawer')?.dataset.chatChannelId ===
-          String(c.id);
-      let stage = 0;
-      const attempt = () => {
-        if (located()) return;
-        if (stage === 0) {
-          stage = 1;
-          try {
-            const ev = window.Discourse?.__container__
-              ?.lookup('service:app-events');
-            if (ev) { ev.trigger('chat:open-url', url); }
-            else throw new Error('no container');
-          } catch {
-            const a = document.createElement('a');
-            a.href = url;
-            a.style.display = 'none';
-            document.body.append(a);
-            a.click();
-            a.remove();
-          }
-          setTimeout(attempt, 600);
-          return;
-        }
-        if (stage === 1) {
-          stage = 2;
-          // 抽屉开了但没定位（事件被吞/链接未拦截）：再点一次真实链接
-          const a = document.createElement('a');
-          a.href = url;
-          a.style.display = 'none';
-          document.body.append(a);
-          a.click();
-          a.remove();
-          setTimeout(attempt, 900);
-          return;
-        }
-        if (!located() && !drawerOpen()) location.href = url;
-      };
-      attempt();
-    };
-    chatPanel.addEventListener('click', (e) => {
-      const a = e.target.closest?.('[data-channel]');
-      if (a) {
-        e.preventDefault();
-        openChannel(channels[Number(a.dataset.channel)]);
-        return;
-      }
-      if (e.target.closest?.('[data-open-chat]')) {
-        setChat(false);
-        openDrawer();
-      }
-    });
-    chatLi.addEventListener('click', (e) => {
-      if (allowNativeChat) return; // 合成点击放行给原生抽屉 toggle
-      e.preventDefault();
-      e.stopPropagation();
-      if (!chatPanel.hidden) { setChat(false); return; }
+    // capture 抢在原生 toggle 前：抽屉未开时先关其他下拉，一次点击切到聊天；
+    // 已开时不拦截，交给原生 toggle 关闭。不 preventDefault。
+    chatLi.addEventListener('click', () => {
+      if (drawerOpen()) return;
       closePanel();
-      if (document.querySelector('.user-menu:not(#ldplus-panel):not(#ldplus-chat-panel)')) {
+      if (document.querySelector('.user-menu:not(#ldplus-panel)')) {
         notifMode = false;
         document.getElementById('toggle-current-user')?.click();
       }
-      setChat(true);
     }, true);
     document.addEventListener('pointerdown', (e) => {
-      if (!chatPanel.hidden && !chatPanel.contains(e.target) &&
-          !chatLi.contains(e.target)) setChat(false);
+      if (drawerOpen() && !e.target.closest?.('.chat-drawer') &&
+          !chatLi.contains(e.target)) closeChat();
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeChat();
