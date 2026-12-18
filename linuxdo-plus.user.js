@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.5.4
+// @version      7.5.5
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -326,8 +326,12 @@ const decorateChat = () => {
   // --d-hover、钮背景 none）全由站点 CSS 渲染；选中悬停时 :not(.active)
   // 不命中，btn-flat 的 hover 背景（--d-hover）落在钮上，正是原生那圈
   // 比选中图标块大一圈的预选框。只挂 btn 时选中项也被 :not(.active)
-  // 命中，钮背景被压成 none，那圈就没了。
+  // 命中，钮背景被压成 none，那圈就没了。另须摘掉底栏自带的
+  // btn-transparent：其 hover 背景为 transparent 且在 buttons.scss 中
+  // 定义于 btn-flat 之后，同特异性后定义胜出，会把预选框压没；
+  // 换成原生页签的 btn-flat 变体即与通知页签完全同构。
   footer?.querySelectorAll('.c-footer__item').forEach((el) => {
+    el.classList.remove('btn-transparent');
     el.classList.add('btn', 'btn-flat', 'btn-icon', 'no-text', 'user-menu-tab');
     el.classList.toggle('active', el.classList.contains('--active'));
   });
