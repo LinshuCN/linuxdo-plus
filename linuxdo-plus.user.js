@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.2.1
+// @version      7.2.2
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
@@ -37,6 +37,15 @@ document.documentElement.append(
       #ldplus-panel[hidden],#ldplus-chat-panel[hidden]{display:none!important}
       #ldplus-panel .quick-access-panel,#ldplus-chat-panel .quick-access-panel{overflow-y:auto}
       #ldplus-panel .quick-access-panel ul,#ldplus-chat-panel .quick-access-panel ul{max-height:none;overflow:visible}
+      /* 聊天下拉照搬原生抽屉频道列表规格（chat-channel-row/icon 源码）：
+         头像 --channel-list-avatar-size:30px，行 padding space-2/space-4，
+         gap .75rem，字号正文，不用 quick-access 大行 */
+      #ldplus-chat-panel .chat-channel-row{padding:var(--space-2) var(--space-4);
+        text-decoration:none}
+      #ldplus-chat-panel .chat-channel-icon{width:var(--channel-list-avatar-size,30px);
+        height:var(--channel-list-avatar-size,30px)}
+      #ldplus-chat-panel .chat-channel-icon img{width:100%;height:100%;
+        border-radius:50%;object-fit:cover}
       .ldplus-chat-badge{margin-left:auto;flex:none;background:var(--tertiary);color:var(--secondary);
         border-radius:999px;padding:0 .45em;font-size:var(--font-down-2);font-weight:700;line-height:1.6}
       .ldplus-chat-badge.mention{background:var(--success)}
@@ -670,18 +679,21 @@ const setupHeader = () => {
         ? '<div class="ldplus-empty">加载中…</div>'
         : !channels.length
           ? '<div class="ldplus-empty">暂无频道</div>'
-          // li.message 是原生 show-avatars 的生效类：icon-avatar 2em、行居中对齐
-          : '<ul>' + channels.map((c, i) =>
-            `<li class="message"><a href="#" data-channel="${i}">` +
+          // 原生抽屉频道行结构：chat-channel-row/__content/__info + chat-channel-icon
+          : '<div class="channels-list">' + channels.map((c, i) =>
+            `<a class="chat-channel-row${c.unread ? ' has-unread' : ''}" href="#" data-channel="${i}">` +
+            '<span class="chat-channel-row__content">' +
             (c.avatar
-              ? `<span class="icon-avatar"><img class="avatar" src="${esc(c.avatar.replace('{size}', '64'))}"></span>`
-              : `<span class="icon-avatar"><span class="ldplus-chat-emoji">${esc(c.emoji || '#')}</span></span>`) +
-            `<div><span class="item-label">${esc(c.title)}</span></div>` +
+              ? `<span class="chat-channel-icon"><img class="avatar" src="${esc(c.avatar.replace('{size}', '64'))}"></span>`
+              : `<span class="chat-channel-icon"><span class="ldplus-chat-emoji">${esc(c.emoji || '#')}</span></span>`) +
+            '<span class="chat-channel-row__info"><span class="chat-channel-row__name-container">' +
+            `<span class="chat-channel-name"><span class="chat-channel-name__label">${esc(c.title)}</span></span>` +
+            '</span>' +
             (c.unread
               ? `<span class="ldplus-chat-badge${c.mentions ? ' mention' : ''}">` +
                 `${c.mentions ? '@' : ''}${fmt(c.unread)}</span>`
               : '') +
-            '</a></li>').join('') + '</ul>';
+            '</span></span></a>').join('') + '</div>';
       chatPanel.innerHTML =
         '<div class="panel-body"><div class="panel-body-contents">' +
         '<div class="quick-access-panel">' + list +
