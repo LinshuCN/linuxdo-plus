@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.3.0
-// @description  加载器：缓存版同步注入页面上下文，后台拉新版，有更新自动刷新一次
+// @version      7.4.0
+// @description  加载器：缓存版同步注入页面上下文，双源并行拉取取版本新者，有更新自动刷新一次
 // @match        https://linux.do/*
 // @run-at       document-start
 // @grant        GM_xmlhttpRequest
@@ -49,18 +49,31 @@
       } catch (e) {}
     }
   }
-  var done = false;
-  function finish(code) { if (!done && code) { done = true; onCode(code); } }
-  function tryUrl(i) {
-    if (done || i >= URLS.length) return;
+  function verOf(code) {
+    var m = /@version\s+([0-9]+(?:\.[0-9]+)*)/.exec(code || '');
+    return m ? m[1].split('.').map(Number) : [0];
+  }
+  function newer(a, b) {
+    var va = verOf(a), vb = verOf(b);
+    for (var i = 0; i < Math.max(va.length, vb.length); i++) {
+      if ((va[i] || 0) !== (vb[i] || 0)) return (va[i] || 0) > (vb[i] || 0);
+    }
+    return false;
+  }
+  var results = [], pending = URLS.length;
+  function settle() {
+    if (--pending > 0) return;
+    var best = null;
+    results.forEach(function (c) { if (c && (!best || newer(c, best))) best = c; });
+    if (best) onCode(best);
+  }
+  URLS.forEach(function (u) {
     try {
       GM_xmlhttpRequest({
-        method: 'GET', url: URLS[i] + '?t=' + Date.now(), timeout: 8000,
-        onload: function (r) { if (r.status === 200) finish(r.responseText); else tryUrl(i + 1); },
-        onerror: function () { tryUrl(i + 1); },
-        ontimeout: function () { tryUrl(i + 1); }
+        method: 'GET', url: u + '?t=' + Date.now(), timeout: 8000,
+        onload: function (r) { if (r.status === 200) results.push(r.responseText); settle(); },
+        onerror: settle, ontimeout: settle
       });
-    } catch (e) { tryUrl(i + 1); }
-  }
-  tryUrl(0);
+    } catch (e) { settle(); }
+  });
 })();
