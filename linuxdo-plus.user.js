@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      6.3.6
-// @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/LDStatus 原生化呈现
+// @version      7.0.0
+// @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/书签/等级积分面板（自有数据层）
 // @match        https://linux.do/*
 // @run-at       document-start
 // @grant        none
@@ -24,11 +24,40 @@ document.documentElement.append(
           [data-section-name^=chat-]),.user-menu .menu-tabs-container { display:none!important }
       .user-menu.sb-notif .menu-tabs-container{display:flex!important}
             #ldsp-panel{display:none!important}
-            #ldsp-menu .quick-access-panel{display:block}
-            #ldsp-menu ul{height:auto!important;flex:none!important}
-            #ldsp-menu .nav-pills{display:flex!important;flex-direction:row!important;width:100%;box-sizing:border-box;margin:0}
-            #ldsp-menu .nav-pills li{flex:1 1 0;min-width:0;width:25%}
-            #ldsp-menu .nav-pills a{justify-content:center;text-align:center;padding:.5em .2em;white-space:nowrap}
+            #ldplus-panel{position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;
+              width:372px;max-width:calc(100vw - 1rem);
+              max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);
+              overflow-y:auto;z-index:1000;display:flex;padding:0}
+            #ldplus-panel[hidden]{display:none!important}
+            #ldplus-panel.ldplus-wide{width:440px}
+            .ldplus-main{flex:1;min-width:0;padding:.5em 0}
+            .ldplus-rail{width:46px;flex:none;border-left:1px solid var(--content-border-color);
+              display:flex;flex-direction:column;align-items:center;padding:.5em 0;gap:4px}
+            .ldplus-tab{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+              border:0;border-radius:var(--d-border-radius);background:transparent;
+              color:var(--primary-medium);cursor:pointer;font-size:1rem}
+            .ldplus-tab:hover{background:var(--hover)}
+            .ldplus-tab.on{color:var(--tertiary);background:var(--d-selected)}
+            .ldplus-hd{display:flex;align-items:center;gap:.6em;padding:.4em 1rem .6em}
+            .ldplus-sub{color:var(--primary-medium);font-size:var(--font-down-1)}
+            .ldplus-scores{display:flex;gap:6px;padding:0 1rem .6em}
+            .ldplus-score{flex:1;background:var(--hover);color:var(--primary);
+              border-radius:var(--d-border-radius);padding:.45em .6em;white-space:nowrap}
+            .ldplus-score:hover{color:var(--primary);text-decoration:none}
+            .ldplus-score b{float:right;font-variant-numeric:tabular-nums}
+            .ldplus-table{width:100%;border-collapse:collapse}
+            .ldplus-table th{text-align:left;color:var(--primary-high);font-weight:600;
+              font-size:var(--font-down-1);padding:.45em 1rem;
+              border-top:1px solid var(--content-border-color);
+              border-bottom:2px solid var(--content-border-color)}
+            .ldplus-table td{padding:.4em 1rem}
+            .ldplus-table tr:hover td{background:var(--hover)}
+            .ldplus-table .num{text-align:right;font-variant-numeric:tabular-nums}
+            .ldplus-empty,.ldplus-note{padding:.6em 1rem;color:var(--primary-medium);
+              font-size:var(--font-down-1)}
+            .ldplus-ft{display:flex;justify-content:space-between;padding:.6em 1rem .2em;
+              border-top:1px solid var(--content-border-color);
+              color:var(--primary-medium);font-size:var(--font-down-1);margin-top:.4em}
       .header-sidebar-toggle,.sidebar-new-topic-button__wrapper{display:none!important}
       .d-header .home-logo-wrapper-outlet{transform:translateX(-2.7rem)}
       .sb-logo{display:flex;align-items:center;gap:.5rem}
@@ -243,140 +272,238 @@ const setupHeader = () => {
     document.getElementById('toggle-current-user')?.click();
   });
   icons.insertBefore(notifLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
-  // LDStatus 原生化：原面板彻底隐藏，只读它的数据，
-  // 用头像下拉栏的原生结构（menu-panel + quick-access-profile 列表）重新渲染。
+  // 等级面板（自有数据层）：数据来自加载器跨域服务（LDC/CDK/Connect）
+  // + 本站 summary/leaderboard 接口，不再读 LDStatus 的 DOM。
   const ldspLi = document.createElement('li');
   ldspLi.className = 'header-dropdown-toggle';
   ldspLi.innerHTML =
-    '<button class="btn no-text btn-icon icon btn-flat" title="LDStatus" aria-label="LDStatus" type="button">' +
+    '<button class="btn no-text btn-icon icon btn-flat" title="等级与积分" aria-label="等级与积分" type="button">' +
     '<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ' +
     'aria-hidden="true"><use href="#chart-line"/></svg></button>';
-  const ldspMenu = document.createElement('div');
-  ldspMenu.className = 'user-menu revamped menu-panel drop-down';
-  ldspMenu.id = 'ldsp-menu';
-  ldspMenu.hidden = true;
-  ldspMenu.style.cssText =
-    'position:fixed;top:calc(var(--header-offset,4rem) + .5rem);right:.5rem;' +
-    'width:360px;max-width:calc(100vw - 1rem);' +
-    'max-height:calc(100dvh - var(--header-offset,4rem) - 1rem);' +
-    'overflow-y:auto;z-index:1000;background:var(--secondary);color:var(--primary)';
-  document.body.append(ldspMenu);
-  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const renderLdsp = () => {
-    const panel = document.getElementById('ldsp-panel');
-    const wrap = (inner) =>
-      '<div class="panel-body"><div class="panel-body-contents">' +
-      '<div class="quick-access-panel" id="quick-access-profile">' + inner +
-      '</div></div></div>';
-    if (!panel) {
-      ldspMenu.innerHTML = wrap(
-        '<ul class="user-menu-button-profile"><li><a>' +
-        '<span class="item-label">LDStatus 未运行</span></a></li></ul>');
-      return;
-    }
-    const txt = (sel) => panel.querySelector(sel)?.textContent.trim() ?? '';
-    const avatar = panel.querySelector('img.ldsp-avatar')?.src ?? '';
-    const name = txt('.ldsp-user-display-name') || username;
-    const handle = txt('.ldsp-user-handle');
-    const reading = txt('.ldsp-user-reading-time');
-    const level = txt('.ldsp-ring-lvl');
-    const ring = txt('.ldsp-ring-val');
-    const tabs = [...panel.querySelectorAll('button.ldsp-tab')];
-    const section = panel.querySelector('.ldsp-section.active') ?? panel;
-    const items = [...section.querySelectorAll('.ldsp-item')];
-    const updated = txt('.ldsp-footer-update');
-    const learn = panel.querySelector('a.ldsp-learn-trust-link');
+  const panel = document.createElement('div');
+  panel.className = 'menu-panel drop-down';
+  panel.id = 'ldplus-panel';
+  panel.hidden = true;
+  document.body.append(panel);
+  const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/"/g, '&quot;');
+  const fmt = (n) => {
+    const v = Number(String(n).replace(/,/g, ''));
+    return Number.isFinite(v) ? v.toLocaleString('en-US') : esc(n);
+  };
 
-    // 用户行：头像 + 名字/等级一行，阅读时长一行，不截断
-    let html =
-      '<ul class="user-menu-button-profile"><li><a style="align-items:center">' +
-      (avatar ? `<img class="avatar" width="40" height="40" src="${avatar}">` : '') +
-      '<span class="item-label" style="white-space:normal;line-height:1.4">' +
-      `<strong>${esc(name)}</strong>` +
-      (handle && handle !== name ? ` <span style="color:var(--primary-medium)">${esc(handle)}</span>` : '') +
-      (level || ring
-        ? `<br>${esc(level)}${ring ? ` · 完成度 ${esc(ring)}` : ''}` : '') +
-      (reading ? `<br><span style="color:var(--primary-medium)">${esc(reading)}</span>` : '') +
-      '</span></a></li></ul>';
-
-    // 页签：Discourse 原生 nav-pills
-    if (tabs.length) {
-      html += '<ul class="nav nav-pills" style="margin:.5em 0">' +
-        tabs.map((t, i) =>
-          `<li><a data-ldsp-tab="${i}" class="${t.classList.contains('active') ? 'active' : ''}">` +
-          `${esc(t.querySelector('.ldsp-tab-label')?.textContent.trim() ?? t.textContent.trim())}</a></li>`
-        ).join('') + '</ul>';
+  // 数据状态：先读加载器写的缓存即时渲染，再请求新鲜数据
+  let ext = null;      // 加载器回传 {ldc, ldcDaily, connect, cdk, ts}
+  let extAsked = 0;    // 上次请求时间；旧加载器不回传时据此显示提示
+  let summary = null;  // /u/<u>/summary.json 的 user_summary
+  let board = null;    // 排行榜 {daily, all}
+  let tab = 'reqs';
+  try { ext = JSON.parse(localStorage.getItem('ldplus-data-cache') ?? 'null'); } catch {}
+  window.addEventListener('message', (e) => {
+    if (e.source === window && e.data?.type === 'ldplus-data') {
+      ext = e.data.payload;
+      if (!panel.hidden) render();
     }
+  });
+  const requestExt = () => {
+    extAsked = Date.now();
+    window.postMessage({ type: 'ldplus-request-data' }, location.origin);
+    setTimeout(() => { if (!panel.hidden) render(); }, 13000);
+  };
+  const fetchSummary = async () => {
+    try {
+      const r = await fetch0(`/u/${encodeURIComponent(username)}/summary.json`,
+        { credentials: 'include' });
+      if (r.ok) summary = (await r.json()).user_summary ?? summary;
+    } catch {}
+    if (!panel.hidden) render();
+  };
+  const fetchBoard = async () => {
+    const one = async (period) => {
+      try {
+        const r = await fetch0(`/leaderboard/1?period=${period}`, { credentials: 'include' });
+        if (!r.ok) return null;
+        const j = await r.json();
+        const me = j.personal?.user;
+        return me ? { score: me.total_score ?? 0, position: me.position ?? '-' } : null;
+      } catch { return null; }
+    };
+    board = { daily: await one('daily'), all: await one('all') };
+    if (!panel.hidden) render();
+  };
 
-    if (items.length) {
-      // 要求行：左状态图标+名称，右当前/要求，下方原生色进度条
-      html += '<ul class="user-menu-button-profile">' + items.map((it) => {
-        const n = it.querySelector('.ldsp-item-name')?.textContent.trim() ?? '';
-        const cur = it.querySelector('.ldsp-item-cur')?.textContent.trim() ?? '';
-        const req = it.querySelector('.ldsp-item-req')?.textContent.trim() ?? '';
-        const val = cur && req ? `${cur} / ${req}` : cur || req;
-        const done = it.classList.contains('ok');
-        const pct = done ? 100
-          : Math.min(100, Math.round((parseFloat(cur) / parseFloat(req)) * 100) || 0);
-        const fill = pct + '%';
-        return '<li><a style="flex-wrap:wrap;row-gap:.35em">' +
-          `<svg class="fa d-icon svg-icon fa-width-auto svg-string" width="1em" height="1em" ` +
-          `aria-hidden="true" style="color:var(--${done ? 'success' : 'danger'})">` +
-          `<use href="#${done ? 'check' : 'xmark'}"/></svg>` +
-          `<span class="item-label">${esc(n)}</span>` +
-          `<span style="margin-left:auto;font-variant-numeric:tabular-nums">${esc(val)}</span>` +
-          '<span style="flex-basis:100%;height:4px;border-radius:2px;' +
-          'background:var(--primary-low)">' +
-          `<span style="display:block;height:100%;border-radius:2px;width:${esc(fill)};` +
-          `background:var(--${done ? 'success' : 'tertiary'})"></span></span>` +
-          '</a></li>';
-      }).join('') + '</ul>';
-    } else {
-      // 趋势/排行/我的：当前页签的文本逐行呈现，可换行不截断
-      const lines = section.innerText.split('\n').map((t) => t.trim()).filter(Boolean);
-      html += '<ul class="user-menu-button-profile">' +
-        (lines.length
-          ? lines.map((t) =>
-              `<li><a><span class="item-label" style="white-space:normal">${esc(t)}</span></a></li>`).join('')
-          : '<li><a><span class="item-label">加载中…</span></a></li>') +
-        '</ul>';
-    }
+  // 等级要求：Connect 解析优先；拿不到时用 summary + TL3 公开门槛兜底（部分项）
+  const TL3 = [
+    ['访问天数', 'days_visited', 50], ['浏览话题', 'topics_entered', 500],
+    ['已读帖子', 'posts_read_count', 20000], ['回复', 'post_count', 10],
+    ['送出赞', 'likes_given', 30], ['获赞', 'likes_received', 20],
+  ];
+  const reqItems = () => {
+    const items = ext?.connect?.items;
+    if (items?.length) return { items, partial: false };
+    if (!summary) return { items: [], partial: true };
+    return {
+      partial: true,
+      items: TL3.map(([name, key, req]) => ({
+        name, cur: summary[key] ?? 0, req, met: (summary[key] ?? 0) >= req,
+      })),
+    };
+  };
+  const levelInfo = () => {
+    const c = ext?.connect;
+    const level = c?.level ?? summary?.trust_level ?? null;
+    const target = c?.target ?? (level !== null && level < 3 ? level + 1 : null);
+    const { items } = reqItems();
+    const pct = items.length
+      ? Math.round((items.filter((i) => i.met).length / items.length) * 100) : null;
+    return { level, target, pct };
+  };
+  const readingText = () => {
+    const s = summary?.time_read;
+    if (!s) return '';
+    return s >= 3600 ? `阅读 ${(s / 3600).toFixed(1)} 小时` : `阅读 ${Math.round(s / 60)} 分钟`;
+  };
 
-    if (learn || updated) {
-      html += '<ul class="user-menu-button-profile"><li><a ' +
-        (learn ? `href="${esc(learn.href)}" target="_blank" rel="noopener"` : '') +
-        '><span class="item-label" style="white-space:normal;color:var(--primary-medium)">' +
-        `${esc(learn?.textContent.trim() ?? '')}${updated ? `　${esc(updated)}` : ''}` +
-        '</span></a></li></ul>';
+  const scoreRow = () => {
+    const ldc = ext?.ldc?.available_balance;
+    const cdk = ext?.cdk?.user?.score;
+    const stale = !ext && extAsked && Date.now() - extAsked > 12000;
+    const cell = (icon, label, val, href) =>
+      `<a class="ldplus-score" href="${href}" target="_blank" rel="noopener">` +
+      `${icon} ${label}<b>${val}</b></a>`;
+    return '<div class="ldplus-scores">' +
+      cell('🍟', 'LDC', ldc !== undefined ? fmt(ldc) : (stale ? '需新版加载器' : '…'),
+        'https://credit.linux.do/home') +
+      cell('🎁', 'CDK', cdk !== undefined ? fmt(cdk) : (stale ? '需新版加载器' : '…'),
+        'https://cdk.linux.do/') +
+      cell('🛒', '士多', '›', 'https://ldcstore.com/') +
+      '</div>';
+  };
+
+  const reqsHtml = () => {
+    const { items, partial } = reqItems();
+    if (!items.length) return '<div class="ldplus-empty">加载中…</div>';
+    return '<table class="ldplus-table"><tr><th>要求</th>' +
+      '<th class="num">当前</th><th class="num">目标</th></tr>' +
+      items.map((i) =>
+        `<tr><td><span style="color:var(--${i.met ? 'success' : 'danger'});font-weight:700">` +
+        `${i.met ? '✓' : '✕'}</span>&ensp;${esc(i.name)}</td>` +
+        `<td class="num">${fmt(i.cur)}</td>` +
+        `<td class="num" style="color:var(--primary-medium)">${fmt(i.req)}</td></tr>`
+      ).join('') + '</table>' +
+      (partial ? '<div class="ldplus-note">Connect 数据未拿到，仅显示可由本站接口核对的项</div>' : '');
+  };
+
+  const trendHtml = () => {
+    const daily = Array.isArray(ext?.ldcDaily) ? ext.ldcDaily : [];
+    if (!daily.length) {
+      return '<div class="ldplus-empty">' +
+        (ext ? '暂无 LDC 每日数据（未登录 credit？）' : '等待加载器数据…') + '</div>';
     }
-    ldspMenu.innerHTML = wrap(html);
-    ldspMenu.querySelectorAll('[data-ldsp-tab]').forEach((a) => {
-      a.addEventListener('click', () => {
-        panel.querySelectorAll('button.ldsp-tab')[+a.dataset.ldspTab]?.click();
-        setTimeout(renderLdsp, 400);
-        setTimeout(renderLdsp, 1200);
-      });
+    const rows = daily.slice(-14).reverse().map((d) => {
+      const date = String(d.date ?? d.day ?? d.created_at ?? '').slice(0, 10);
+      const inc = d.income ?? d.total_receive ?? d.receive ?? '';
+      const out = d.expense ?? d.total_payment ?? d.payment ?? '';
+      const bal = d.balance ?? d.available_balance ?? '';
+      return `<tr><td>${esc(date)}</td><td class="num">${inc === '' ? '' : '+' + fmt(inc)}</td>` +
+        `<td class="num">${out === '' ? '' : '-' + fmt(out)}</td>` +
+        `<td class="num">${bal === '' ? '' : fmt(bal)}</td></tr>`;
+    }).join('');
+    return '<table class="ldplus-table"><tr><th>日期</th><th class="num">收入</th>' +
+      `<th class="num">支出</th><th class="num">余额</th></tr>${rows}</table>` +
+      '<div class="ldplus-note">LDC 近 14 天流水（credit.linux.do）</div>';
+  };
+
+  const rankHtml = () => {
+    if (!board) return '<div class="ldplus-empty">加载中…</div>';
+    const row = (label, v) =>
+      `<tr><td>${label}</td><td class="num">${v ? fmt(v.score) : '-'}</td>` +
+      `<td class="num">${v ? '#' + esc(v.position) : '-'}</td></tr>`;
+    return '<table class="ldplus-table"><tr><th>排行榜</th><th class="num">点数</th>' +
+      `<th class="num">名次</th></tr>${row('今日', board.daily)}${row('总榜', board.all)}</table>` +
+      '<div class="ldplus-note"><a href="/leaderboard/1" target="_blank" rel="noopener">完整排行榜</a></div>';
+  };
+
+  const meHtml = () => {
+    if (!summary) return '<div class="ldplus-empty">加载中…</div>';
+    const rows = [
+      ['访问天数', summary.days_visited], ['浏览话题', summary.topics_entered],
+      ['已读帖子', summary.posts_read_count], ['发帖/回复', summary.post_count],
+      ['发起话题', summary.topic_count], ['送出赞', summary.likes_given],
+      ['获赞', summary.likes_received], ['书签', summary.bookmark_count],
+      ['阅读时长', readingText().replace('阅读 ', '')],
+    ].filter(([, v]) => v !== undefined && v !== '');
+    return '<table class="ldplus-table">' + rows.map(([k, v]) =>
+      `<tr><td>${k}</td><td class="num">${typeof v === 'number' ? fmt(v) : esc(v)}</td></tr>`
+    ).join('') + '</table>';
+  };
+
+  const TABS = [
+    ['reqs', '要求', 'list'], ['trend', '趋势', 'chart-line'],
+    ['rank', '排行', 'trophy'], ['me', '我的', 'user'],
+  ];
+  const render = () => {
+    const { level, target, pct } = levelInfo();
+    const avatar = document.querySelector('#current-user img.avatar')?.src ?? '';
+    const sub = [
+      level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
+      pct !== null ? `完成度 ${pct}%` : '',
+      readingText(),
+    ].filter(Boolean).join(' · ');
+    const body = { reqs: reqsHtml, trend: trendHtml, rank: rankHtml, me: meHtml }[tab]();
+    const updated = ext?.ts
+      ? `更新于 ${new Date(ext.ts).toTimeString().slice(0, 5)}` : '';
+    panel.innerHTML =
+      '<div class="ldplus-main">' +
+      '<div class="ldplus-hd">' +
+      (avatar ? `<img class="avatar" width="36" height="36" src="${esc(avatar)}">` : '') +
+      `<div><b>${esc(username)}</b><div class="ldplus-sub">${esc(sub)}</div></div></div>` +
+      scoreRow() + body +
+      `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
+      '<a href="https://connect.linux.do/" target="_blank" rel="noopener">信任等级规则</a></div>' +
+      '</div>' +
+      '<div class="ldplus-rail">' +
+      TABS.map(([id, label, icon]) =>
+        `<button class="ldplus-tab${tab === id ? ' on' : ''}" data-tab="${id}" title="${label}" aria-label="${label}">` +
+        `<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#${icon}"/></svg></button>`
+      ).join('') +
+      '<div style="flex:1"></div>' +
+      '<button class="ldplus-tab" data-act="refresh" title="刷新" aria-label="刷新">' +
+      '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#arrows-rotate"/></svg></button>' +
+      '<button class="ldplus-tab" data-act="width" title="切换面板宽度" aria-label="切换面板宽度">' +
+      '<svg class="fa d-icon svg-icon" width="1em" height="1em" aria-hidden="true"><use href="#gear"/></svg></button>' +
+      '</div>';
+    panel.querySelectorAll('[data-tab]').forEach((b) =>
+      b.addEventListener('click', () => {
+        tab = b.dataset.tab;
+        if (tab === 'rank' && !board) fetchBoard();
+        render();
+      }));
+    panel.querySelector('[data-act=refresh]')?.addEventListener('click', () => {
+      requestExt(); fetchSummary(); if (tab === 'rank') fetchBoard();
+    });
+    panel.querySelector('[data-act=width]')?.addEventListener('click', () => {
+      const wide = panel.classList.toggle('ldplus-wide');
+      localStorage.setItem('ldplus-panel-wide', wide ? '1' : '');
     });
   };
+  if (localStorage.getItem('ldplus-panel-wide')) panel.classList.add('ldplus-wide');
+
   ldspLi.querySelector('button').addEventListener('click', () => {
-    const panel = document.getElementById('ldsp-panel');
-    if (panel && !panel.querySelector('.ldsp-item')) {
-      document.getElementById('ldsp-toggle')?.click(); // 触发它加载数据（面板本身隐藏）
-    }
-    ldspMenu.hidden = !ldspMenu.hidden;
-    if (!ldspMenu.hidden) {
-      renderLdsp();
-      setTimeout(renderLdsp, 600);
-      setTimeout(renderLdsp, 1500);
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      render();
+      requestExt();
+      fetchSummary();
     }
   });
   document.addEventListener('click', (e) => {
-    if (!ldspMenu.hidden && !ldspMenu.contains(e.target) && !ldspLi.contains(e.target)) {
-      ldspMenu.hidden = true;
+    if (!panel.hidden && !panel.contains(e.target) && !ldspLi.contains(e.target)) {
+      panel.hidden = true;
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') ldspMenu.hidden = true;
+    if (e.key === 'Escape') panel.hidden = true;
   });
   icons.insertBefore(ldspLi, icons.querySelector('.chat-header-icon') ?? avatarLi);
   for (const [icon, label, path] of headerButtons) {
