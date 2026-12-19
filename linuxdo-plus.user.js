@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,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
-// @version      7.10.5
+// @version      7.10.7
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -135,9 +135,20 @@ document.documentElement.append(Object.assign(el('style'), {
          60/43x38/约55）。px 推导照通知量测：图标框40（字形20+
          内边距10x2）+ btn 内边距5x2 + 列内边距5x2 + 左分隔线1
          = 自然栏宽61px；pitch = 框40 + btn 内边距10 + gap5 = 55px */
-      .chat-drawer .c-footer{grid-area:rail;grid-column:2;order:2;flex-direction:column;
+      /* 选择器证据（Discourse 源码 chat-footer.gjs + chat-footer.scss）：
+         nav.c-footer > DButton.btn-transparent.c-footer__item.--active，
+         内含 .d-icon + .d-button-label + indicator。原生 .c-footer__item
+         flex column、padding-block:.75rem、height:100%；.btn 自带
+         1px 边框与 .d-icon margin-right:.45em——旧规则没清图标右边距、
+         没定单项宽、多处 px 无 !important，真机栏宽/pitch 没落到推导值。
+         现以 outlet 容器+直子选择器提高特异性，px 全 !important 定死：
+         单项宽52（框40+内边距5x2+边框2）+列内边距5x2+分隔线1
+         = 栏宽63；单项高52+gap5 = pitch57。不锁栏宽、由单项自然撑 */
+      html body .chat-drawer-outlet-container .chat-drawer .c-footer{
+        grid-area:rail;grid-column:2;order:2;flex-direction:column;
         align-items:center;flex:none;
-        justify-content:flex-start!important;gap:5px;padding:2px 5px 0;position:static;
+        justify-content:flex-start!important;gap:5px!important;
+        padding:2px 5px 0!important;position:static;
         overflow:hidden!important;scrollbar-gutter:auto;
         border-top:none;border-left:1px solid var(--content-border-color)}
       /* 页签尺寸照通知量测用 px：btn 内边距5px，不叠 c-footer 的 .75rem。
@@ -145,18 +156,25 @@ document.documentElement.append(Object.assign(el('style'), {
          只有54，多出约12.5是 btn 自带 margin/min-height/line-height 撑高，
          全部定死：单项高52 + gap5 = pitch57。列顶内边距8->2，
          首框上移6px与通知齐平，仍留2px防裁切 */
-      .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;
-        height:52px!important;min-height:0!important;margin:0!important;
-        line-height:1;padding:5px!important;box-sizing:border-box}
-      .chat-drawer .c-footer .c-footer__item .d-icon{font-size:20px}
-      .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
+      html body .chat-drawer-outlet-container .chat-drawer .c-footer
+        > .c-footer__item{flex:0 0 auto!important;
+        width:52px!important;min-width:0!important;max-width:52px!important;
+        height:52px!important;min-height:0!important;max-height:52px!important;
+        margin:0!important;line-height:1!important;padding:5px!important;
+        box-sizing:border-box!important}
+      html body .chat-drawer-outlet-container .chat-drawer .c-footer
+        > .c-footer__item .d-icon{font-size:20px!important;margin:0!important}
+      html body .chat-drawer-outlet-container .chat-drawer .c-footer
+        > .c-footer__item .d-button-label{display:none!important}
       /* 页签整钮永不涂背景：原生预选框/选中块只画在 .d-icon 上；
          原生 tabs-list 只给非选中态抑制整钮 hover，选中+悬停会漏出
          btn-flat 的整钮 --d-hover（比图标块宽）叠成双层跳变，补齐 */
       .chat-drawer .c-footer .c-footer__item:is(:hover,:focus-visible)
         {background:none}
-      .chat-drawer .c-footer .c-footer__item .d-icon{display:block;box-sizing:border-box;
-        width:40px;height:40px;padding:10px;
+      html body .chat-drawer-outlet-container .chat-drawer .c-footer
+        > .c-footer__item .d-icon{display:block!important;
+        box-sizing:border-box!important;
+        width:40px!important;height:40px!important;padding:10px!important;
         border-radius:var(--d-border-radius);color:var(--primary-medium);
         transition:background-color .15s ease,color .15s ease}
       /* 选中/预选框照原生 tabs-list：选中用 sidebar active 变量，
@@ -238,6 +256,11 @@ document.documentElement.append(Object.assign(el('style'), {
       /* 展开分区内链接缩进：原生行内边距 + 1.75rem（图标占位抵消后， 链接文字相对标题文字仍明显内收约 1rem） */
       .sidebar-custom-sections .sidebar-section-link{
         padding-inline-start:calc(var(--d-sidebar-row-horizontal-padding,.5rem) + 1.75rem)}
+      /* 侧栏底部行收纳（Lin定）：平时只剩一个按钮，点开展开原行。
+         只显隐子项，不改容器定位/尺寸，展开不挤压侧栏布局 */
+      .sidebar-footer-container.ldplus-footer-collapsed
+        > :not(.ldplus-footer-toggle){display:none!important}
+      .ldplus-footer-toggle{flex:none}
     `,
 }));
 // ---------- 数据层 ----------
@@ -299,7 +322,27 @@ const applyDomOrder = () => {
     sorted.forEach((n) => n.parentNode.append(n));
   }
 };
+let footerOpen = false; // 底部行展开状态，Ember 重渲染后按此恢复
 const setupSidebar = () => {
+  const footer = $('.sidebar-footer-container');
+  if (footer) {
+    let toggle = $('.ldplus-footer-toggle', footer);
+    if (!toggle) {
+      toggle = el('button',
+        'btn btn-flat btn-icon no-text ldplus-footer-toggle', icon('ellipsis'));
+      toggle.type = 'button';
+      toggle.addEventListener('click', () => {
+        footerOpen = !footerOpen;
+        footer.classList.toggle('ldplus-footer-collapsed', !footerOpen);
+        toggle.setAttribute('aria-expanded', String(footerOpen));
+        toggle.title = footerOpen ? '收起' : '展开';
+      });
+      footer.prepend(toggle);
+    }
+    footer.classList.toggle('ldplus-footer-collapsed', !footerOpen);
+    toggle.setAttribute('aria-expanded', String(footerOpen));
+    toggle.title = footerOpen ? '收起' : '展开';
+  }
   for (const node of sections()) {
     const wrapper = $('.sidebar-section-header-wrapper', node);
     if (!wrapper || wrapper.dataset.ldplus) continue;
