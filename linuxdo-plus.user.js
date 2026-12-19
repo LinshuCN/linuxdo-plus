@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAMTGlDQ1BJQ0MgUHJvZmlsZQAAeJyVVwdYU1cbPndkQggQiICMsJcgIiOAjBBW2BtBVEISIIwYE4KKGymtYN0ighOtMhStVkCKC7UuiuLexYGKUou1uJX/hABa+o/n/57n3Pve93znPd/33XPHAYDexZdKc1FNAPIk+bLYYH/W5OQUFukZQIAm0AF6gMQXyKWc6OhwAG34/Hd7fQ16Q7vsoNT6Z/9/NS2hSC4AAImGOF0oF+RB/BMAeKtAKssHgCiFvPmsfKkSr4VYRwYDhLhGiTNVuFWJ01X44qBPfCwX4kcAkNX5fFkmABp9kGcVCDKhDh1mC5wkQrEEYj+IffLyZgghXgSxDfSBc9KV+uz0r3Qy/6aZPqLJ52eOYFUug0YOEMulufw5/2c5/rfl5SqG57CGTT1LFhKrzBnW7VHOjDAlVof4rSQ9MgpibQBQXCwc9FdiZpYiJEHlj9oI5FxYM8CEeJI8N443xMcK+QFhEBtCnCHJjQwf8inKEAcpfWD90ApxPi8eYj2Ia0TywLghn2OyGbHD817LkHE5Q/xTvmwwBqX+Z0VOAkelj2lniXhD+phjYVZ8EsRUiAMKxImREGtAHCnPiQsb8kktzOJGDvvIFLHKXCwglokkwf4qfaw8QxYUO+Rflycfzh07liXmRQ7hS/lZ8SGqWmGPBPzB+GEuWJ9IwkkY1hHJJ4cP5yIUBQSqcsfJIklCnIrH9aT5/rGqsbidNDd6yB/3F+UGK3kziOPlBXHDYwvy4eJU6eMl0vzoeFWceGU2PzRaFQ++D4QDLggALKCALR3MANlA3NHb1AuvVD1BgA9kIBOIgMMQMzwiabBHAo9xoBD8DpEIyEfG+Q/2ikAB5D+NYpWceIRTHR1AxlCfUiUHPIY4D4SBXHitGFSSjESQCB5BRvyPiPiwCWAOubAp+/89P8x+YTiQCR9iFMMzsujDnsRAYgAxhBhEtMUNcB/cCw+HRz/YnHE27jGcxxd/wmNCJ+EB4Sqhi3BzurhINirKCNAF9YOG6pP+dX1wK6jpivvj3lAdKuNM3AA44C5wHg7uC2d2hSx3KG5lVVijtP+WwVd3aMiP4kRBKWMofhSb0SM17DRcR1SUtf66PqpY00fqzR3pGT0/96vqC+E5bLQn9h12ADuNHcfOYq1YE2BhR7FmrB07rMQjK+7R4Iobni12MJ4cqDN6zXy5s8pKyp3qnXqcPqr68kWz85UPI3eGdI5MnJmVz+LAL4aIxZMIHMexnJ2c3QBQfn9Ur7dXMYPfFYTZ/oVb8hsA3kcHBgZ+/sKFHgXgR3f4Sjj0hbNhw0+LGgBnDgkUsgIVhysPBPjmoMOnTx8YA3NgA/NxBm7AC/iBQBAKokA8SAbTYPRZcJ3LwCwwDywGJaAMrATrQCXYAraDGrAH7AdNoBUcB7+A8+AiuApuw9XTDZ6DPvAafEAQhITQEAaij5gglog94oywER8kEAlHYpFkJA3JRCSIApmHLEHKkNVIJbINqUV+RA4hx5GzSCdyE7mP9CB/Iu9RDFVHdVAj1Aodj7JRDhqGxqNT0Ux0JlqIFqPL0Qq0Gt2NNqLH0fPoVbQLfY72YwBTw5iYKeaAsTEuFoWlYBmYDFuAlWLlWDXWgLXA+3wZ68J6sXc4EWfgLNwBruAQPAEX4DPxBfgyvBKvwRvxk/hl/D7eh38m0AiGBHuCJ4FHmEzIJMwilBDKCTsJBwmn4LPUTXhNJBKZRGuiO3wWk4nZxLnEZcRNxL3EY8RO4kNiP4lE0ifZk7xJUSQ+KZ9UQtpA2k06SrpE6ia9JauRTcjO5CByCllCLiKXk+vIR8iXyE/IHyiaFEuKJyWKIqTMoayg7KC0UC5QuikfqFpUa6o3NZ6aTV1MraA2UE9R71Bfqampmal5qMWoidUWqVWo7VM7o3Zf7Z26trqdOlc9VV2hvlx9l/ox9Zvqr2g0mhXNj5ZCy6ctp9XSTtDu0d5qMDQcNXgaQo2FGlUajRqXNF7QKXRLOoc+jV5IL6cfoF+g92pSNK00uZp8zQWaVZqHNK9r9msxtCZoRWnlaS3TqtM6q/VUm6RtpR2oLdQu1t6ufUL7IQNjmDO4DAFjCWMH4xSjW4eoY63D08nWKdPZo9Oh06erreuim6g7W7dK97BuFxNjWjF5zFzmCuZ+5jXm+zFGYzhjRGOWjmkYc2nMG72xen56Ir1Svb16V/Xe67P0A/Vz9FfpN+nfNcAN7AxiDGYZbDY4ZdA7Vmes11jB2NKx+8feMkQN7QxjDecabjdsN+w3MjYKNpIabTA6YdRrzDT2M842Xmt8xLjHhGHiYyI2WWty1OQZS5fFYeWyKlgnWX2mhqYhpgrTbaYdph/MrM0SzIrM9prdNaeas80zzNeat5n3WZhYRFjMs6i3uGVJsWRbZlmutzxt+cbK2irJ6lurJqun1nrWPOtC63rrOzY0G1+bmTbVNldsibZs2xzbTbYX7VA7V7ssuyq7C/aovZu92H6Tfec4wjiPcZJx1eOuO6g7cBwKHOod7jsyHcMdixybHF+MtxifMn7V+NPjPzu5OuU67XC6PUF7QuiEogktE/50tnMWOFc5X5lImxg0ceHE5okvXexdRC6bXW64MlwjXL91bXP95ObuJnNrcOtxt3BPc9/ofp2tw45mL2Of8SB4+Hss9Gj1eOfp5pnvud/zDy8HrxyvOq+nk6wniSbtmPTQ28yb773Nu8uH5ZPms9Wny9fUl+9b7fvAz9xP6LfT7wnHlpPN2c154e/kL/M/6P+G68mdzz0WgAUEB5QGdARqByYEVgbeCzILygyqD+oLdg2eG3wshBASFrIq5DrPiCfg1fL6Qt1D54eeDFMPiwurDHsQbhcuC2+JQCNCI9ZE3Im0jJRENkWBKF7Umqi70dbRM6N/jiHGRMdUxTyOnRA7L/Z0HCNuelxd3Ot4//gV8bcTbBIUCW2J9MTUxNrEN0kBSauTuiaPnzx/8vlkg2RxcnMKKSUxZWdK/5TAKeumdKe6ppakXptqPXX21LPTDKblTjs8nT6dP/1AGiEtKa0u7SM/il/N70/npW9M7xNwBesFz4V+wrXCHpG3aLXoSYZ3xuqMp5nemWsye7J8s8qzesVccaX4ZXZI9pbsNzlRObtyBnKTcvfmkfPS8g5JtCU5kpMzjGfMntEptZeWSLtmes5cN7NPFibbKUfkU+XN+TrwR79dYaP4RnG/wKegquDtrMRZB2ZrzZbMbp9jN2fpnCeFQYU/zMXnCua2zTOdt3je/fmc+dsWIAvSF7QtNF9YvLB7UfCimsXUxTmLfy1yKlpd9NeSpCUtxUbFi4offhP8TX2JRoms5Pq3Xt9u+Q7/Tvxdx9KJSzcs/VwqLD1X5lRWXvZxmWDZue8nfF/x/cDyjOUdK9xWbF5JXClZeW2V76qa1VqrC1c/XBOxpnEta23p2r/WTV93ttylfMt66nrF+q6K8IrmDRYbVm74WJlVebXKv2rvRsONSze+2STcdGmz3+aGLUZbyra83yreemNb8LbGaqvq8u3E7QXbH+9I3HH6B/YPtTsNdpbt/LRLsqurJrbmZK17bW2dYd2KerReUd+zO3X3xT0Be5obHBq27WXuLdsH9in2Pfsx7cdr+8P2tx1gH2j4yfKnjQcZB0sbkcY5jX1NWU1dzcnNnYdCD7W1eLUc/Nnx512tpq1Vh3UPrzhCPVJ8ZOBo4dH+Y9Jjvcczjz9sm952+8TkE1dOxpzsOBV26swvQb+cOM05ffSM95nWs55nD51jn2s673a+sd21/eCvrr8e7HDraLzgfqH5osfFls5JnUcu+V46fjng8i9XeFfOX4282nkt4dqN66nXu24Ibzy9mXvz5a2CWx9uL7pDuFN6V/Nu+T3De9W/2f62t8ut6/D9gPvtD+Ie3H4oePj8kfzRx+7ix7TH5U9MntQ+dX7a2hPUc/HZlGfdz6XPP/SW/K71+8YXNi9++sPvj/a+yX3dL2UvB/5c9kr/1a6/XP5q64/uv/c67/WHN6Vv9d/WvGO/O/0+6f2TD7M+kj5WfLL91PI57POdgbyBASlfxh/8FcCAcmuTAcCfuwCgJQPAgPtG6hTV/nDQENWedhCB/4RVe8hBg38uDfCfPqYX/t1cB2DfDgCsoD49FYBoGgDxHgCdOHGkDe/lBvedSiPCvcHWuE/peeng35hqT/pV3KPPQKnqAkaf/wX0WoL9lLGIvAAAAGBQTFRF/////v7+/Pz8+vr6+Pj49vb29fX18vPz8PP68PL28PL08PHy8PHw8PDw8PDv7+3p8ePF6d/L6M6c87tP6rha87NA87M/87M987I8yKNhbGxtPj5AHBweGxsdGRkbFBQWpWxDkQAAAj5JREFUeNrtl9uWoyAQRVu5lJcBBDMTRJT//8spTTJtEjWgD/0y5yWurHW2dUEovr7+a1fZQ4fMhFBOKcEfyhkheRIlQxPNiTam6zpjNGQE8I9oO+NAtHOu770fB+97fNaEAydRfs5radAbQhiHSSM+hb53qubscxSUMe28D9OblxrD4J1WjO7XIuNUd30YXtw3DePodL6bB+G5QbvfVOg7BXQ7fIDOB7+nMPRI2EiDcuX86Pc1hF4DWyVQqvtx8B+FBMbX8kd/8DFCAqcr9Vcuzj8T3ivJwMXE/yBIeOkm43qI9k8Ezp8KSUD7BD/2yuT0qQDEpQRwa8UihJwZXP1JCm7Rywxo55KlFwAhpEiVlOIfgYtDkvCoQi0O6t6I/ChA0lMZIOC+mLg8ShDktooOA+QMIIdreAfQ4xncqngCIOYqngHAWYD4cUD94zWYzygqTi6kHE4Cvs5+CycA9Q1AD28o7L6nnt2RDu+J9eN8xEZWZbJwR/s+F2rdJEvV36cjLU2bKqNgcbiCam2iTLGcEDAE+ydF1lSwHBAyEJcUgm1V9Tz1kkqlEDAA9jrkVU1r4/0FfxsVOZYhjnC1RsD7qJlBaa4xBGyAhLWxfyJEZIHvV9X6vJ1D2Xys5HV6P9m8LUy9sLv2tikh37lsVRLTsJvZ/8bwYffOQqBWGwhr20tT7Vw3HkHURWMwEfsSu21NU1U84u5HaFWoxsxf1/U6e6fYm6YoI+99UymKX0prc7lMH+7FNFrLomRrt9e/dKLGjC47t78AAAAASUVORK5CYII=
-// @version      7.11.6
+// @version      7.11.7
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -375,108 +375,150 @@ document.documentElement.append(Object.assign(el('style'), {
         display:block;min-width:0;max-width:100%;flex:1 1 auto;
         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       /* 侧栏底部收纳（Lin定）：主题相关+快捷键进左下角弹出列表，
-         筛选/设置/添加自定义版块等无关项常驻外边。弹出挂原生
-         menu-panel 类向上开，视觉交站点 CSS */
+         筛选/设置/添加自定义版块等无关项常驻外边。
+         主题适配（Lin定）：左下栏只改一处、所有主题适配——
+         尺寸/颜色不在各规则里写死 px/色值，全部收进下面这一组
+         令牌，令牌只引用 Discourse 原生变量（侧栏行高/行内边距/
+         链接与图标色/高亮底/输入框/圆角/字号阶梯）与相对单位；
+         换主题时原生变量变、令牌自动跟随，不逐主题打补丁。
+         底栏在侧栏内、弹出菜单挂 body，两处同挂令牌定义。 */
+      .sidebar-footer-container,
+      body > .menu-panel.drop-down.ldplus-footer-popup{
+        --ldp-f-font:var(--font-0,1rem);
+        --ldp-f-font-sm:var(--font-down-1,.875em);
+        --ldp-f-row-h:calc(var(--d-sidebar-row-height,2rem) * 1.25);
+        --ldp-f-btn-h:var(--d-sidebar-row-height,2rem);
+        --ldp-f-icon:calc(var(--ldp-f-font) * 1.25);
+        --ldp-f-icon-sm:var(--ldp-f-font);
+        --ldp-f-gap:calc(var(--d-sidebar-row-horizontal-padding,.5rem) * 1.2);
+        --ldp-f-pad-x:var(--d-sidebar-row-horizontal-padding,.5rem);
+        --ldp-f-ctrl-pad-x:calc(var(--ldp-f-pad-x) + .125rem);
+        --ldp-f-ctrl-w:calc(var(--ldp-f-font) * 8.25);
+        --ldp-f-label-min:calc(var(--ldp-f-font) * 3.5);
+        --ldp-f-selector-max:min(calc(var(--ldp-f-font) * 7),45%);
+        --ldp-f-popup-w:min(calc(var(--ldp-f-font) * 18.75),
+          calc(100vw - 1.5rem));
+        --ldp-f-popup-min-w:min(calc(var(--ldp-f-font) * 16.5),
+          calc(100vw - 1.5rem));
+        --ldp-f-menu-min-w:calc(var(--ldp-f-font) * 11.25);
+        --ldp-f-menu-max-w:min(calc(var(--ldp-f-font) * 17.5),
+          calc(100vw - 2rem));
+        --ldp-f-menu-max-h:min(calc(var(--ldp-f-font) * 20),
+          calc(100dvh - 10rem));
+        --ldp-f-edge:.75rem;
+        --ldp-f-text:var(--d-sidebar-link-color,var(--primary));
+        --ldp-f-icon-color:var(--d-sidebar-link-icon-color,
+          var(--primary-medium));
+        --ldp-f-hover:var(--d-sidebar-highlight-background,
+          var(--d-hover));
+        --ldp-f-radius:var(--d-border-radius)}
       .sidebar-footer-container{position:relative;display:flex!important;
         align-items:center;min-width:0!important;max-width:100%!important;
         overflow:visible}
-      /* 底栏控件压缩定宽（真机溢出截断/图标挤出）：剩余常驻项
-         一律定宽不撑，主题名等长文本省略不顶图标 */
+      /* 底栏常驻项不写死宽高：按钮尺寸交各主题原生 .btn，
+         只防撑宽溢出（真机图标挤出）；选择器上限相对字号/容器，
+         长文本省略不顶图标 */
       .sidebar-footer-container .sidebar-footer-actions{
         display:flex!important;align-items:center;min-width:0!important;
         flex:1 1 auto;overflow:hidden}
       .sidebar-footer-container :is(.btn,.btn-icon){
-        flex:none!important;width:32px!important;min-width:32px!important;
-        max-width:32px!important;height:32px!important;padding:0!important}
+        flex:none!important;min-width:0!important}
       .sidebar-footer-container :is(.theme-selector,.interface-color-selector,
         .color-scheme-selector,.select-kit){min-width:0!important;
-        max-width:110px!important;flex:0 1 auto!important;overflow:hidden}
+        max-width:var(--ldp-f-selector-max)!important;
+        flex:0 1 auto!important;overflow:hidden}
       .sidebar-footer-container .select-kit-header{
-        max-width:110px!important;overflow:hidden!important;
+        max-width:100%!important;overflow:hidden!important;
         text-overflow:ellipsis!important;white-space:nowrap!important}
       .ldplus-footer-toggle{flex:none}
-      /* 原生 .menu-panel.drop-down 是 top:100% 向下开，特异性压过单类
-         .ldplus-footer-popup，底部按钮弹出会溢出视口下方看不到；
-         提高特异性并 top:auto 定死，改 bottom 锚按钮上方向上弹出 */
       /* fixed 脱离侧栏 overflow 裁剪（真机菜单被侧栏右缘裁、
-         控件点不开）：坐标由 JS 按开关按钮 rect 写入并钳进视口，
-         宽度适配视口不超右缘 */
+         控件点不开）：坐标由 JS 按开关按钮 rect 写入并钳进视口；
+         宽度走令牌（相对字号），JS 不再写死 px 宽 */
       body > .menu-panel.drop-down.ldplus-footer-popup{
-        position:fixed!important;left:12px;right:auto!important;
-        top:auto!important;bottom:12px;
-        z-index:1250;display:none;flex-direction:column;gap:2px;
-        width:min(300px,calc(100vw - 24px))!important;
-        min-width:min(264px,calc(100vw - 24px))!important;
-        max-width:calc(100vw - 24px)!important;
-        max-height:calc(100dvh - 24px);overflow:visible!important;padding:.5em}
+        position:fixed!important;left:var(--ldp-f-edge);
+        right:auto!important;top:auto!important;bottom:var(--ldp-f-edge);
+        z-index:1250;display:none;flex-direction:column;
+        gap:calc(var(--space-1,.25rem) / 2);
+        width:var(--ldp-f-popup-w)!important;
+        min-width:var(--ldp-f-popup-min-w)!important;
+        max-width:calc(100vw - 1.5rem)!important;
+        max-height:calc(100dvh - 1.5rem);overflow:visible!important;
+        padding:var(--space-2,.5rem)}
       /* --open 必须同等特异性压过上面的 display:none，
          否则加了类也永远 display:none（弹出不可见根因） */
       body > .menu-panel.drop-down.ldplus-footer-popup.--open{
         display:flex!important}
       .ldplus-footer-popup > *{display:flex!important;align-items:center;
-        gap:.6em;width:100%;height:40px;box-sizing:border-box;padding:0 .6em;
-        border-radius:var(--d-border-radius);text-align:left;
-        font-size:var(--font-0,1rem);color:var(--primary);
+        gap:var(--ldp-f-gap);width:100%;min-height:var(--ldp-f-row-h);
+        box-sizing:border-box;padding:0 var(--ldp-f-gap);
+        border-radius:var(--ldp-f-radius);text-align:left;
+        font-size:var(--ldp-f-font);color:var(--ldp-f-text);
         background:none;border:none;cursor:pointer}
-      .ldplus-footer-popup > * .d-icon{width:20px;height:20px;flex:none;
-        color:var(--primary-medium)}
+      .ldplus-footer-popup > * .d-icon{width:var(--ldp-f-icon);
+        height:var(--ldp-f-icon);flex:none;color:var(--ldp-f-icon-color)}
       /* 原生控件直接可见放进菜单行（7.11.2 换思路）：
-         代理隐藏控件点不开（下拉被藏/裁、合成事件触发不全），
-         改把原生节点移入行内右端真实显示、真实点击，
-         行内统一高/内边距/字号，控件本体只压几何不藏 */
+         代理隐藏控件点不开，改把原生节点移入行内右端真实显示、
+         真实点击。控件本体颜色/底/边框/圆角一律不覆盖，
+         交各主题原生 select-kit/button 样式，只压几何与字号阶梯 */
       .ldplus-footer-row{cursor:pointer;display:grid!important;
-        grid-template-columns:20px minmax(56px,1fr) minmax(0,132px)!important;
-        column-gap:.6em!important}
+        grid-template-columns:var(--ldp-f-icon)
+          minmax(var(--ldp-f-label-min),1fr)
+          minmax(0,var(--ldp-f-ctrl-w))!important;
+        column-gap:var(--ldp-f-gap)!important}
       .ldplus-footer-row > .d-icon{grid-column:1;position:static!important;
         margin:0!important;justify-self:center;align-self:center;
         transform:none!important;overflow:hidden}
       /* 主题控件自带画笔图标与行首图标重复，且原生定位压住
          Default 开头字母（真机）：藏控件内非 caret 图标，
-         文字左内边距定死，不再重叠 */
+         文字左内边距走令牌，不再重叠 */
       .ldplus-footer-row[data-ldplus-row=theme] .ldplus-footer-native
         .select-kit-header .d-icon:not(.caret-icon){display:none!important}
-      .ldplus-footer-native .select-kit-header{padding-left:10px!important}
+      .ldplus-footer-native .select-kit-header{
+        padding-left:var(--ldp-f-ctrl-pad-x)!important}
       .ldplus-footer-native .select-kit-header .selected-name{
         margin-left:0!important;padding-left:0!important;position:static!important}
       .ldplus-footer-row > .ldplus-footer-label{grid-column:2;min-width:0}
       .ldplus-footer-row > .ldplus-footer-native{grid-column:3;
         justify-self:end!important;width:100%!important}
-      .ldplus-footer-native{flex:none!important;min-width:0!important;max-width:132px!important;margin-left:0!important;
+      .ldplus-footer-native{flex:none!important;min-width:0!important;
+        max-width:var(--ldp-f-ctrl-w)!important;margin-left:0!important;
         position:relative!important;width:auto!important;height:auto!important;
         opacity:1!important;overflow:visible!important;
         pointer-events:auto!important;display:flex!important;
         align-items:center!important}
       .ldplus-footer-native :is(.select-kit-header,button,a){
-        height:32px!important;min-height:32px!important;
+        min-height:var(--ldp-f-btn-h)!important;
         display:inline-flex!important;align-items:center!important;
         gap:.35em;padding:0 .55em!important;box-sizing:border-box!important;
-        border-radius:var(--d-border-radius)!important;
-        font-size:var(--font-down-1,13px)!important;color:var(--primary)!important;max-width:132px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
-        background:var(--primary-very-low,transparent)!important;width:100%!important}
+        font-size:var(--ldp-f-font-sm)!important;
+        max-width:var(--ldp-f-ctrl-w)!important;overflow:hidden!important;
+        text-overflow:ellipsis!important;white-space:nowrap!important;
+        width:100%!important}
       .ldplus-footer-native .select-kit{position:relative!important;
         display:block!important;width:100%!important;min-width:0!important}
       .ldplus-footer-native .select-kit-header .selected-name{
         min-width:0!important;overflow:hidden!important;
         text-overflow:ellipsis!important;white-space:nowrap!important}
-      .ldplus-footer-native :is(.select-kit-header,button,a):hover{
-        background:var(--d-hover)!important}
-      .ldplus-footer-native .d-icon{width:16px!important;height:16px!important}
-      /* select-kit 下拉体层级压过弹出列表，不被裁 */
-      /* 下拉体向上开、右缘对齐控件，不被侧栏/视口底裁切 */
+      .ldplus-footer-native .d-icon{width:var(--ldp-f-icon-sm)!important;
+        height:var(--ldp-f-icon-sm)!important}
+      /* select-kit 下拉体向上开、右缘对齐控件，尺寸走令牌，
+         不被侧栏/视口底裁切；外观交原生菜单样式 */
       .ldplus-footer-native .select-kit-body{z-index:1300!important;
         position:absolute!important;top:auto!important;
-        bottom:calc(100% + 4px)!important;left:auto!important;right:0!important;
-        width:max-content!important;min-width:180px!important;
-        max-width:min(280px,calc(100vw - 32px))!important;
-        max-height:min(320px,calc(100dvh - 160px))!important;overflow-y:auto!important;
+        bottom:calc(100% + var(--space-1,.25rem))!important;
+        left:auto!important;right:0!important;
+        width:max-content!important;min-width:var(--ldp-f-menu-min-w)!important;
+        max-width:var(--ldp-f-menu-max-w)!important;
+        max-height:var(--ldp-f-menu-max-h)!important;overflow-y:auto!important;
         margin:0!important;transform:none!important}
-      .ldplus-footer-popup > *:hover{background:var(--d-hover)}
+      .ldplus-footer-popup > *:hover{background:var(--ldp-f-hover)}
       .ldplus-footer-popup > *{justify-content:flex-start!important;
         overflow:visible!important}
       .ldplus-footer-popup .ldplus-footer-label{flex:1 1 auto!important;
         white-space:nowrap;display:inline-block!important;
         position:static!important;visibility:visible!important;opacity:1!important;
-        color:var(--primary)!important;font-size:var(--font-0,1rem)!important;
+        color:var(--ldp-f-text)!important;
+        font-size:var(--ldp-f-font)!important;
         line-height:1.4!important;width:auto!important;height:auto!important;
         clip:auto!important;clip-path:none!important}
       /* 顶栏激活态持续显示（自查）：面板开着时图标保持深色，
@@ -590,10 +632,17 @@ const positionFooterPopup = () => {
   const toggle = $('.ldplus-footer-toggle');
   if (!popup || !toggle) return;
   const r = toggle.getBoundingClientRect();
-  const w = Math.min(300, innerWidth - 24);
-  popup.style.setProperty('width', `${w}px`, 'important');
-  popup.style.left = `${Math.max(12, Math.min(r.left, innerWidth - w - 12))}px`;
-  popup.style.bottom = `${Math.max(12, innerHeight - r.top + 6)}px`;
+  // 宽度只由 CSS 令牌 --ldp-f-popup-w 定义（相对字号），JS 不写死；
+  // 钳位边距按根字号换算 rem，与令牌 --ldp-f-edge 同源
+  const rem = parseFloat(getComputedStyle(document.documentElement)
+    .fontSize) || 16;
+  const edge = rem * .75;
+  const w = Math.min(rem * 18.75, innerWidth - rem * 1.5);
+  popup.style.removeProperty('width');
+  popup.style.left = `${Math.max(edge,
+    Math.min(r.left, innerWidth - w - edge))}px`;
+  popup.style.bottom = `${Math.max(edge,
+    innerHeight - r.top + rem * .375)}px`;
 };
 addEventListener('resize', () => { if (footerOpen) positionFooterPopup(); });
 // 聊天 Esc 全局兜底（频道列表视图关不掉）：window capture 最早，
