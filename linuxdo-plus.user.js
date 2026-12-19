@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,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
-// @version      7.11.9
+// @version      7.11.10
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -39,6 +39,8 @@ const el = (tag, cls, html) => {
   return n;
 };
 const ICON_ALIASES = { paintbrush:['palette','circle-half-stroke','ellipsis'],
+  palette:['paintbrush','circle-half-stroke','ellipsis'],
+  sliders:['sliders-h','grip-lines','ellipsis'],
   'circle-half-stroke':['adjust','palette','ellipsis'],
   keyboard:['keyboard-o','ellipsis'], bell:['far-bell','bell-o'],
   star:['far-star','star-o'], list:['list-ul','bars'],
@@ -65,7 +67,8 @@ const hintOf = (node) => {
   const uses = $$('use', node).map((u) =>
     u.getAttribute('href') || u.getAttribute('xlink:href') || '').join(' ');
   const attrs = ['class','id','title','aria-label','data-tab-id',
-    'data-section-name','href'].map((a) => node.getAttribute?.(a) ?? '').join(' ');
+    'data-section-name','data-identifier','href']
+    .map((a) => node.getAttribute?.(a) ?? '').join(' ');
   return `${attrs} ${uses} ${node.textContent ?? ''}`.slice(0, 500);
 };
 const headerIconsEl = () => firstOf(['.d-header-icons',
@@ -499,7 +502,8 @@ document.documentElement.append(Object.assign(el('style'), {
         :is(.sidebar-section-link-content-text,.sidebar-section-link-text){
         display:block;min-width:0;max-width:100%;flex:1 1 auto;
         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      /* 侧栏底部收纳（Lin定）：主题相关+快捷键进左下角弹出列表，
+      /* 侧栏底部收纳（Lin定）：主题/颜色（配色）/颜色模式/
+         拥挤度（密度）/快捷键进左下角弹出列表，
          筛选/设置/添加自定义版块等无关项常驻外边。
          主题适配（Lin定）：左下栏只改一处、所有主题适配——
          尺寸/颜色不在各规则里写死 px/色值，全部收进下面这一组
@@ -549,7 +553,8 @@ document.documentElement.append(Object.assign(el('style'), {
       .sidebar-footer-container :is(.btn,.btn-icon){
         flex:none!important;min-width:0!important}
       .sidebar-footer-container :is(.theme-selector,.interface-color-selector,
-        .color-scheme-selector,.select-kit){min-width:0!important;
+        .color-scheme-selector,.user-color-palette-selector,
+        .density-menu-trigger,.select-kit){min-width:0!important;
         max-width:var(--ldp-f-selector-max)!important;
         flex:0 1 auto!important;overflow:hidden}
       .sidebar-footer-container .select-kit-header{
@@ -599,6 +604,12 @@ document.documentElement.append(Object.assign(el('style'), {
       .ldplus-footer-row[data-ldplus-row=theme] .ldplus-footer-native
         .select-kit-header :is(.d-icon,svg):not(.caret-icon)
         {display:none!important}
+      /* 主题/配色包装层自带图标与行首图标重复且挤压控件文字：
+         藏包装层直子图标（DMenu 本体按钮的图标不是直子包装层，
+         不受影响，仍是右端控件的可见 affordance） */
+      .ldplus-footer-row:is([data-ldplus-row=theme],
+        [data-ldplus-row=palette]) .ldplus-footer-native > .d-icon
+        {display:none!important}
       /* 主题弹出窗口（select-kit 下拉体）定位/可见/对齐：
          锚控件右缘向上展开，宽度至少与控件等宽、按内容放宽到
          令牌上限；展开态强制可见可点，不被行/菜单 overflow 裁剪。
@@ -634,6 +645,17 @@ document.documentElement.append(Object.assign(el('style'), {
         max-width:var(--ldp-f-ctrl-w)!important;overflow:hidden!important;
         text-overflow:ellipsis!important;white-space:nowrap!important;
         width:100%!important}
+      /* 配色/拥挤度等 DMenu 原生控件本体就是图标按钮（无包装层），
+         与包装层内的按钮同几何：同高、同宽、图标居中，行样式统一；
+         颜色/底/边框仍交原生主题，不覆盖 */
+      .ldplus-footer-native:is(button,a){
+        min-height:var(--ldp-f-btn-h)!important;
+        justify-content:center!important;
+        padding:0 var(--ldp-score-pad-x)!important;
+        box-sizing:border-box!important;
+        font-size:var(--ldp-f-font-sm)!important;
+        max-width:var(--ldp-f-ctrl-w)!important;overflow:hidden!important;
+        white-space:nowrap!important}
       .ldplus-footer-native .select-kit{position:relative!important;
         display:block!important;width:100%!important;min-width:0!important}
       .ldplus-footer-native .select-kit-header .selected-name{
@@ -765,16 +787,22 @@ const clearChatActive = () => {
   }, 180);
 };
 document.addEventListener('pointerdown', (e) => {
+  // 配色/拥挤度/颜色模式的 DMenu 内容 portal 到菜单外：
+  // 点选其中选项不算点菜单外，不提前关弹出列表
   if (!footerOpen || e.target.closest?.(
-    '.ldplus-footer-popup,.ldplus-footer-toggle,.select-kit-body')) return;
+    '.ldplus-footer-popup,.ldplus-footer-toggle,.select-kit-body,' +
+    '.fk-d-menu,.fk-d-menu-modal')) return;
   footerOpen = false;
   $('.ldplus-footer-popup')?.classList.remove('--open');
   $('.ldplus-footer-toggle')?.setAttribute('aria-expanded', 'false');
 });
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !footerOpen) return;
-  // 主题/颜色下拉展开时 Esc 先关下拉（原生语义），不连菜单一起关
-  if ($('.ldplus-footer-popup .select-kit.is-expanded')) return;
+  // 主题/配色/拥挤度/颜色模式下拉展开时 Esc 先关下拉
+  // （原生语义），不连菜单一起关
+  if ($('.ldplus-footer-popup .select-kit.is-expanded') ||
+      $('.ldplus-footer-popup .fk-d-menu__trigger.-expanded') ||
+      $('.ldplus-footer-popup [aria-expanded="true"]')) return;
   footerOpen = false;
   $('.ldplus-footer-popup')?.classList.remove('--open');
   $('.ldplus-footer-toggle')?.setAttribute('aria-expanded', 'false');
@@ -831,25 +859,43 @@ window.addEventListener('keydown', (e) => {
     btn?.click();
   }, 120);
 }, true);
-// 分类（Lin定）：主题相关（主题选择/颜色模式）+ 快捷键进弹出列表；
-// 筛选/设置/添加自定义版块等无关项留外边。识别不了的一律留外，宁漏收不错收。
-const footerPopupItem = (node) => {
-  const hint = hintOf(node);
-  return /keyboard|快捷键/.test(hint) ||
-    /theme|color-scheme|interface-color|paintbrush|palette|主题|颜色模式|外观/.test(hint) ||
-    !!firstOf(['.theme-selector,.interface-color-selector,.color-scheme-selector',
-      '[class*="theme-selector"]','[class*="color-selector"]',
-      '[class*="color-scheme"]'], node);
-};
+// 分类（Lin定）：主题/颜色（配色方案）/颜色模式/拥挤度（密度）
+// + 快捷键进弹出列表；筛选/设置/添加自定义版块等无关项留外边。
+// 识别不了的一律留外，宁漏收不错收。
 // 菜单行类别表（7.11.3 补：此前 kinds 未定义，setupSidebar
 // 命中候选即抛错，弹出菜单空、原生控件留底栏溢出截断）。
-// 匹配序：颜色/快捷键先于主题（其 hint 可能含 theme 字样）；
-// order 决定行序：主题、颜色模式、键盘快捷键。
+// 匹配序与行序分开：order 决定行序（主题、颜色、颜色模式、
+// 拥挤度、键盘快捷键）；匹配序先认语义最明确者，防互相误吞——
+// 颜色模式（interface-color）先于配色（color-scheme/palette），
+// 显式主题控件（sidebar-theme-toggle/theme-selector）先于画笔
+// 图标（Horizon 配色触发器也是画笔，单靠 paintbrush 认配色），
+// 拥挤度认 density/compact/cozy 语义，不单靠 sliders 图标
+// （设置/筛选类控件也可能用它）。全部按核心/组件语义类名与
+// aria/title/文本多路识别，不写某主题专属结构，换主题仍生效。
 const kinds = [
-  ['color', /color-scheme|interface-color|circle-half|颜色模式|外观/, 'circle-half-stroke', '颜色模式', 1],
-  ['keys', /keyboard|快捷键/, 'keyboard', '键盘快捷键', 2],
-  ['theme', /theme|paintbrush|palette|主题/, 'paintbrush', '主题', 0],
+  ['color', /interface-color|color-mode|circle-half|颜色模式|外观模式/,
+    'circle-half-stroke', '颜色模式', 2],
+  ['density', /density|compact|cozy|拥挤|密度/,
+    'sliders', '拥挤度', 3],
+  ['theme', /sidebar-theme-toggle|theme-selector|theme-toggle|主题选择|切换主题/,
+    'paintbrush', '主题', 0],
+  ['palette', /user-color-palette|color-palette|colorscheme|color-scheme|palette|paintbrush|paint-brush|配色|颜色方案/,
+    'palette', '颜色', 1],
+  ['keys', /keyboard|快捷键/, 'keyboard', '键盘快捷键', 4],
+  // 泛主题兜底（hint 只剩 theme/主题字样时）：同 kind 同行序
+  ['theme', /theme|主题/, 'paintbrush', '主题', 0],
 ];
+const footerKindOf = (node) => {
+  const hint = hintOf(node);
+  return kinds.find(([, re]) => re.test(hint)) ?? null;
+};
+const footerPopupItem = (node) => !!footerKindOf(node) ||
+  !!firstOf(['.theme-selector,.interface-color-selector,.color-scheme-selector',
+    '.user-color-palette-selector,.density-menu-trigger',
+    '[class*="theme-toggle"]','[class*="theme-selector"]',
+    '[class*="interface-color"]','[class*="color-palette"]',
+    '[class*="colorscheme"]','[class*="color-scheme"]',
+    '[class*="density"]'], node);
 const setupSidebar = () => {
   let footer = sidebarFooterEl();
   if (!footer) {
@@ -885,30 +931,52 @@ const setupSidebar = () => {
       document.body.append(popup);
     }
     // 候选项多路兜底（不依赖主题 DOM 层级）：底栏直子项展开任意
-    // actions 包装层 + 侧栏区域内按语义类名深找主题/颜色/快捷键控件，
-    // 深找结果上提为控件根（select-kit/按钮本体），去重后统一分类
+    // actions 包装层 + 侧栏区域内按语义类名深找主题/颜色/颜色模式/
+    // 拥挤度/快捷键控件，深找结果上提为控件根（select-kit/按钮本体），
+    // 去重后统一分类。深找只认控件根类名，不认菜单内容/选项类名，
+    // 防把展开的配色/密度菜单体误当触发器收走。
     const direct = [...footer.children].flatMap((n) =>
       n === toggle || n === popup ? [] :
       /footer-actions|footer__actions/.test(n.className) ? [...n.children] : [n]);
     const region = sidebarRootEl() ?? footer;
     const deep = $$('.theme-selector,.interface-color-selector,' +
-      '.color-scheme-selector,[class*="theme-selector"],' +
-      '[class*="color-scheme"],[class*="keyboard-shortcuts"],' +
-      '[aria-label*="keyboard" i],[title*="快捷键"]', region)
-      .filter((n) => !n.closest('.ldplus-footer-popup'))
+      '.color-scheme-selector,.user-color-palette-selector,' +
+      '.density-menu-trigger,.sidebar-theme-toggle__wrapper,' +
+      '.sidebar-colorscheme-toggle__wrapper,' +
+      '[class*="theme-toggle__wrapper"],[class*="colorscheme-toggle__wrapper"],' +
+      '[class*="color-palette-selector"],[class*="palette-selector"],' +
+      '[class*="palette-toggle"],[class*="density-menu"],' +
+      '[class*="density-toggle"],[class*="density-selector"],' +
+      '[class*="keyboard-shortcuts"],' +
+      '[aria-label*="keyboard" i],[title*="快捷键"],' +
+      '[aria-label*="density" i],[title*="density" i],' +
+      '[aria-label*="palette" i],[title*="palette" i],' +
+      '[aria-label*="拥挤"],[title*="拥挤"],[aria-label*="密度"],' +
+      '[title*="密度"],[aria-label*="配色"],[title*="配色"]', region)
+      .filter((n) => !n.closest('.ldplus-footer-popup') &&
+        !n.closest('.fk-d-menu,.select-kit-body,.dropdown-menu'))
       .map((n) => { const kit = n.closest('.select-kit');
         const par = kit?.parentElement;
         return par && par.children.length === 1 ? par : (kit ?? n); });
-    const candidates = [...new Set([...direct, ...deep])]
+    const uniq = [...new Set([...direct, ...deep])]
       .filter((n) => n !== toggle && !n.closest('.ldplus-footer-popup'));
+    // 同类祖先/后代重复（包装层 + 内层 select-kit）只留外层控件根；
+    // 不同类控件同在一个包装层时不互相吞，逐个分类收纳
+    const candidates = uniq.filter((n) => !uniq.some((o) =>
+      o !== n && o.contains(n) &&
+      footerKindOf(o)?.[0] === footerKindOf(n)?.[0]));
     // 原生控件直接移入统一行可见（7.11.2）：不再代理隐藏控件。
     // 行 = 图标+标签+原生控件（右端）；点行空白转发真实 click
     // 给可见控件本体，下拉/弹窗由原生逻辑自己开。
+    const seenKinds = new Set();
     for (const node of candidates) {
       if (!footerPopupItem(node)) continue;
-      const hint = hintOf(node);
-      const [kind, , iconName, label] =
-        kinds.find(([, re]) => re.test(hint)) ?? kinds[0];
+      const found = footerKindOf(node);
+      // 识别不了类别的一律留外（旧版兜底 kinds[0] 会把配色画笔
+      // 误塞进颜色模式行）；同类每轮只收第一个，防重复控件互替
+      if (!found || seenKinds.has(found[0])) continue;
+      seenKinds.add(found[0]);
+      const [kind, , iconName, label] = found;
       let row = $(`[data-ldplus-row="${kind}"]`, popup);
       if (!row) {
         // 标签固定类名，当前值由行内原生控件自己显示，不重复
@@ -938,7 +1006,7 @@ const setupSidebar = () => {
         row.append(node);
       }
     }
-    // 行序固定：主题、颜色模式、键盘快捷键
+    // 行序固定：主题、颜色、颜色模式、拥挤度、键盘快捷键
     const ordered = [...popup.children].sort((a, b) =>
       (kinds.find(([k]) => k === a.dataset.ldplusRow)?.[4] ?? 9) -
       (kinds.find(([k]) => k === b.dataset.ldplusRow)?.[4] ?? 9));
