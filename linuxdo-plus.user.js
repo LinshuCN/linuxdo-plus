@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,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
-// @version      7.9.7
+// @version      7.9.8
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -88,36 +88,24 @@ document.documentElement.append(Object.assign(el('style'), {
       #ldplus-panel[hidden]{display:none!important}
       #ldplus-panel .quick-access-panel{overflow-y:auto}
       #ldplus-panel .quick-access-panel ul{max-height:none;overflow:visible}
-      /* 聊天窗原生化：不移 Ember 组件 DOM，JS 挂原生结构类 */
-      /* 与顶栏其他下拉同规格悬浮卡：页眉下小间隙、右缘留白、四角圆角，
-         fixed 浮层不挤压主内容（打开整页重排是抽搐主因） */
-      /* 对齐通知下拉（真机量测校准）：抽屉自带约14px上边距，容器顶边
-         须比通知顶边(3.625rem)高14px；右缘按原生 panel 的 right:5px 基准，
-         卡宽取原生 user-menu 宽394px，左缘与通知一致、右缘齐平 */
-      .chat-drawer-outlet-container{position:fixed!important;
-        top:calc(2.75rem - 17px)!important; /* 真机量测:顶边低17 */
-        bottom:auto!important;left:auto!important;right:-6px!important; /* 真机量测:右缘左11,5-11 */
-        width:auto!important;z-index:999!important;pointer-events:none}
+      /* 聊天窗原生化（底层）：抽屉 DOM 由 JS 一次性搬进页眉 .panel
+         （与通知下拉同一容器），容器挂原生 menu-panel drop-down
+         user-menu revamped 类，top/right/宽度/圆角/阴影/边框全由
+         站点原生 CSS 决定，此处不写任何定位数值，只中和抽屉组件
+         自带的贴边定位与内联尺寸 */
+      .chat-drawer-outlet-container{position:static!important;
+        width:auto!important;height:auto!important;margin:0!important;
+        pointer-events:none}
       html.has-chat :is(#main-outlet-wrapper,#main-outlet,body)
         {margin-right:0!important}
-      /* 宽高是组件内联 style，只能 !important 封顶，尺寸照原生通知下拉；
-         入场动画在容器上照原生 float-down，见下 */
       html body .chat-drawer-outlet-container .chat-drawer{
-        width:min(405px,calc(100vw - 10px))!important; /* +11保左缘 */
-        height:min(640px,calc(100dvh - var(--header-offset,4rem) - 2em))!important;
-        flex:none!important;pointer-events:auto}
+        position:static!important;margin:0!important;transform:none!important;
+        width:auto!important;height:auto!important;flex:none!important;
+        pointer-events:auto}
       .chat-drawer.is-collapsed{height:auto!important}
-      /* 外壳逐项照原生 .menu-panel.drop-down + .user-menu.revamped：
-         padding 0、1px 边框、--d-border-radius 圆角、--shadow-dropdown
-         阴影（该变量只定义在 .menu-panel 作用域，此处同值定义）、
-         float-down 250ms ease 入场（站点已有同名 keyframes），
-         reduced-motion 时归零，与原生 d-animation 一致 */
-      .chat-drawer .chat-drawer-container{width:auto;height:100%;
-        --shadow-dropdown:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
-        padding:0;background:var(--secondary);
-        border:1px solid var(--content-border-color);
-        border-radius:7px; /* 通知下拉实测6-8,变量值10偏大 */
-        box-shadow:var(--shadow-dropdown);
+      /* 高度封顶照原生下拉可用高，宽度归原生 user-menu */
+      .chat-drawer .chat-drawer-container{height:min(640px,
+          calc(100dvh - var(--header-offset,4rem) - 2em));
         animation:float-down 250ms ease forwards}
       @media (prefers-reduced-motion){
         .chat-drawer .chat-drawer-container{animation-duration:0s}}
@@ -130,13 +118,13 @@ document.documentElement.append(Object.assign(el('style'), {
       .chat-drawer .c-drawer-routes:has(> .c-footer) > :not(.c-footer):not(.c-navbar-container){grid-column:1;min-width:0}
       /* c-footer 原生横排分布，改纵排靠上 */
       .chat-drawer .c-footer{grid-area:rail;grid-column:2;order:2;flex-direction:column;
-        align-items:center;width:61px!important;min-width:61px;max-width:61px;box-sizing:border-box;flex:none;
-        justify-content:flex-start!important;gap:12px;padding:.75em 0 0; /* 页签pitch57=45+12照通知 */position:static;
+        align-items:center;flex:none;
+        justify-content:flex-start!important;padding:.75em 0 0;position:static;
         overflow:hidden!important;scrollbar-gutter:auto;
         border-top:none;border-left:1px solid var(--content-border-color)}
       /* 页签尺寸照原生 tabs-list：btn 内边距 .375em，不叠 c-footer 的 .75rem */
       .chat-drawer .c-footer .c-footer__item{flex:0 0 auto!important;height:auto!important;
-        padding:.375em!important;box-sizing:border-box;width:100%;height:45px!important;display:flex;align-items:center;justify-content:center}
+        padding:.375em!important;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center}
       .chat-drawer .c-footer .c-footer__item .d-icon{font-size:1em}
       .chat-drawer .c-footer .c-footer__item .d-button-label{display:none}
       /* 页签整钮永不涂背景：原生预选框/选中块只画在 .d-icon 上；
@@ -159,7 +147,7 @@ document.documentElement.append(Object.assign(el('style'), {
       /* 切页签内容滚动条出现/消失不挤压布局 */
       .chat-drawer .chat-drawer-content{scrollbar-gutter:stable}
       .chat-drawer :is(.chat-channel-row,.chat-thread-row,.c-user-row):hover
-        {background:var(--d-hover);border-radius:0;box-shadow:-9px 0 var(--d-hover),9px 0 var(--d-hover)} /* 影子补齐左右内缩成通栏 */
+        {background:var(--d-hover);border-radius:0}
       .chat-drawer :is(.chat-channel-row,.chat-thread-row,.c-user-row){margin-inline:0!important;border-radius:0}
       /* 用户删改项：列表顶部横条、频道/私信标题行、最小化/最大化/关闭、 拖拽手柄；会话头部左返回头像、右钮靠右是原生布局 */
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container:not(:has(input)),
@@ -376,7 +364,8 @@ const ui = {
 };
 let header = null; // {post, notif, panel, ownSearch}
 let notifMode = false; // 铃铛打开小窗时为真：显示页签列、不跳个人资料页
-const nativeMenu = () => $('.d-header .user-menu:not(#ldplus-panel)');
+const nativeMenu = () =>
+  $('.d-header .user-menu:not(#ldplus-panel):not(.chat-drawer-container)');
 const headerLi = (title, iconName) => el('li', 'header-dropdown-toggle',
   `<button class="btn no-text btn-icon icon btn-flat" title="${title}" ` +
   `aria-label="${title}" type="button">${icon(iconName)}</button>`);
@@ -529,6 +518,18 @@ const setupChat = (icons) => {
     e.stopPropagation();
     ui.closeChat();
   });
+};
+
+// 聊天抽屉搬进页眉 .panel 与通知下拉同容器，容器挂原生下拉类，
+// 定位/宽度/外观全交站点 CSS；幂等，搬过/挂过不再动 DOM 防抽搐
+const adoptChatDrawer = () => {
+  const outlet = $('.chat-drawer-outlet-container');
+  const panel = $('.d-header .panel');
+  if (!outlet || !panel) return;
+  if (outlet.parentElement !== panel) panel.append(outlet);
+  const box = $('.chat-drawer-container', outlet);
+  if (box && !box.classList.contains('menu-panel'))
+    box.classList.add('menu-panel', 'drop-down', 'user-menu', 'revamped');
 };
 // ---------- 等级面板（自有数据层） ----------
 // 数据：加载器跨域服务（LDC/CDK/Connect）+ 本站 summary/收藏接口。
@@ -834,6 +835,7 @@ const setupHeader = () => {
 };
 // ---------- 总调度：幂等 setup + 收窄观察者 ----------
 const setup = () => {
+  adoptChatDrawer();
   setupSidebar();
   setupHeader();
   ensureHeaderOrder();
@@ -866,7 +868,8 @@ function scheduleSetup() {
 // 收窄观察范围：侧边栏 + 页眉；容器还没出现时先盯 body，出现后切换，
 // 避免 Ember 重渲染漏掉手柄/顶栏按钮恢复
 let observing = null;
-const observer = new MutationObserver(() => {
+const observer = new MutationObserver((records) => {
+  if (records.every((r) => r.target.closest?.('.chat-drawer'))) return;
   scheduleSetup();
   watchRoots();
 });
