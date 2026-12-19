@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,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
-// @version      7.11.8
+// @version      7.11.9
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -38,9 +38,63 @@ const el = (tag, cls, html) => {
   if (html != null) n.innerHTML = html;
   return n;
 };
+const ICON_ALIASES = { paintbrush:['palette','circle-half-stroke','ellipsis'],
+  'circle-half-stroke':['adjust','palette','ellipsis'],
+  keyboard:['keyboard-o','ellipsis'], bell:['far-bell','bell-o'],
+  star:['far-star','star-o'], list:['list-ul','bars'],
+  bookmark:['far-bookmark','bookmark-o'],
+  'far-pen-to-square':['pen-to-square','pencil','plus'],
+  'magnifying-glass':['search'] };
+// 图标不依赖某主题雪碧图：符号缺失时按别名兜底（雪碧图未加载时不误判）
+const iconName = (name) => {
+  if (document.getElementById(name) || !document.querySelector('symbol')) return name;
+  return (ICON_ALIASES[name] ?? []).find((n) => document.getElementById(n)) ?? name;
+};
 const icon = (name, cls = 'fa d-icon svg-icon fa-width-auto svg-string') =>
   `<svg class="${cls}" width="1em" height="1em" aria-hidden="true">` +
-  `<use href="#${name}"/></svg>`;
+  `<use href="#${iconName(name)}"/></svg>`;
+// 通用查找（Lin定：换任何主题都生效、不依赖主题）：核心类名优先，
+// 主题改结构/类名时按语义属性（aria/title/href/图标）多路兜底，
+// 不写任何主题专属类名（如 Horizon/MOYU 的）。
+const firstOf = (sels, root = document) => {
+  for (const s of sels) { const n = $(s, root); if (n) return n; }
+  return null;
+};
+const hintOf = (node) => {
+  if (!node) return '';
+  const uses = $$('use', node).map((u) =>
+    u.getAttribute('href') || u.getAttribute('xlink:href') || '').join(' ');
+  const attrs = ['class','id','title','aria-label','data-tab-id',
+    'data-section-name','href'].map((a) => node.getAttribute?.(a) ?? '').join(' ');
+  return `${attrs} ${uses} ${node.textContent ?? ''}`.slice(0, 500);
+};
+const headerIconsEl = () => firstOf(['.d-header-icons',
+  '.d-header .header-icons','header [class*="header-icons"]',
+  '.d-header ul[class*="icons"]']);
+const currentUserEl = () => document.getElementById('current-user') ??
+  firstOf(['.d-header .current-user','[id="toggle-current-user"]',
+    '.d-header [aria-label*="profile" i]','.d-header [title*="个人资料"]'])
+    ?.closest('li') ??
+  firstOf(['.d-header .current-user','[id="toggle-current-user"]']);
+const chatDrawerEl = () => firstOf(['.chat-drawer',
+  '.chat-drawer-outlet-container > [class*="chat-drawer"]',
+  '[class~="chat-drawer"]']);
+const chatIconEl = (root = document) => {
+  const scope = root === document
+    ? (headerIconsEl() ?? firstOf(['.d-header','header']) ?? document) : root;
+  return firstOf(['.chat-header-icon','[class*="chat-header"]',
+    '[aria-label*="chat" i]','[title*="聊天"]','a[href^="/chat"]'], scope) ??
+  $$('button,a', scope).find((n) => /chat|聊天/.test(hintOf(n)) &&
+    n.closest('li,.d-header-icons,header')) ?? null;
+};
+const sidebarRootEl = () => firstOf(['.sidebar-wrapper','.sidebar-sections',
+  '[class*="sidebar-wrapper"]','aside[class*="sidebar"]',
+  'nav[class*="sidebar"]']);
+const sidebarFooterEl = () => firstOf(['.sidebar-footer-container',
+  '.sidebar-footer','[class*="sidebar-footer"]'],
+  sidebarRootEl() ?? document) ??
+  firstOf(['.sidebar-footer-container','.sidebar-footer',
+    '[class*="sidebar-footer"]']);
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
   .replace(/"/g, '&quot;');
 const fmt = (n) => {
@@ -92,11 +146,11 @@ document.documentElement.append(Object.assign(el('style'), {
         --ldp-border-width:1px;
         --ldp-border:var(--ldp-border-width) solid
           var(--content-border-color,var(--primary-low));
-        --ldp-text:var(--primary);
-        --ldp-text-muted:var(--primary-medium);
+        --ldp-text:var(--primary,CanvasText);
+        --ldp-text-muted:var(--primary-medium,var(--primary,CanvasText));
         --ldp-text-high:var(--primary-high,var(--primary));
-        --ldp-surface:var(--secondary);
-        --ldp-hover:var(--d-hover);
+        --ldp-surface:var(--secondary,Canvas);
+        --ldp-hover:var(--d-hover,var(--primary-low,transparent));
         --ldp-active-bg:var(--d-sidebar-active-background,var(--d-hover));
         --ldp-score-bg:var(--primary-very-low,var(--primary-low));
         --ldp-warn-bg:var(--highlight-low,var(--d-hover));
@@ -104,8 +158,8 @@ document.documentElement.append(Object.assign(el('style'), {
         --ldp-drag:var(--d-drag-indicator-color,var(--tertiary));
         --ldp-handle:var(--primary-low-mid);
         --ldp-rail-icon:var(--primary-medium);
-        --ldp-shadow:var(--shadow-menu-panel,var(--shadow-dropdown));
-        --ldp-radius:var(--d-border-radius);
+        --ldp-shadow:var(--shadow-menu-panel,var(--shadow-dropdown,none));
+        --ldp-radius:var(--d-border-radius,.5rem);
         --ldp-panel-w:min(calc(var(--ldp-font) * 24.625),
           calc(100vw - var(--ldp-font) * 1.375));
         --ldp-panel-max-h:min(calc(var(--ldp-font) * 30.625),
@@ -384,7 +438,7 @@ document.documentElement.append(Object.assign(el('style'), {
       .ldplus-logo{display:flex;align-items:center;justify-content:center;gap:var(--ldp-space-2);width:var(--ldp-logo-w)}
       .ldplus-logo picture{flex:none;line-height:0}
       .d-header .ldplus-logo #site-logo{display:block;flex:none;max-width:none;margin:0;
-        height:var(--d-logo-height);width:var(--d-logo-height);
+        height:var(--d-logo-height,calc(var(--ldp-font) * 2.5));width:var(--d-logo-height,calc(var(--ldp-font) * 2.5));
         object-fit:cover;object-position:left center}
       .ldplus-logo span{font-size:var(--ldp-logo-font);line-height:1;font-weight:700;color:var(--ldp-text);white-space:nowrap}
       /* 拖动样式对齐原生链接拖动 */
@@ -397,7 +451,7 @@ document.documentElement.append(Object.assign(el('style'), {
       .sidebar-custom-sections .sidebar-section-wrapper.--drag-above::before,
       .sidebar-custom-sections .sidebar-section-wrapper.--drag-below::after{
         content:"";position:absolute;z-index:1;pointer-events:none;height:var(--ldp-drag-line-w);
-        inset-inline:var(--d-sidebar-row-horizontal-padding);
+        inset-inline:var(--ldp-sidebar-pad-x);
         background:var(--ldp-drag)}
       .sidebar-custom-sections .sidebar-section-wrapper.--drag-above::before{top:calc(var(--ldp-border-width) * -1)}
       .sidebar-custom-sections .sidebar-section-wrapper.--drag-below::after{bottom:calc(var(--ldp-border-width) * -1)}
@@ -659,10 +713,20 @@ window.fetch = async (...args) => {
     : res;
 };
 // ---------- 侧栏：手柄 + 展开键 + 原生拖放（同站内拖链接） ----------
-const sections = () =>
-  $$('.sidebar-custom-sections .sidebar-section-wrapper');
+const sections = () => {
+  const core = $$('.sidebar-custom-sections .sidebar-section-wrapper');
+  if (core.length) return core;
+  // 主题改容器类名时：按分区语义属性找自定义分区 wrapper
+  return $$('[data-section-name], .sidebar-section-wrapper',
+    sidebarRootEl() ?? document).filter((n) =>
+    !/^(categories|tags|chat)/.test(n.dataset.sectionName ?? '') &&
+    (n.classList.contains('sidebar-section-wrapper') ||
+     n.querySelector('[class*="section-header"]')));
+};
 const titleOf = (node) =>
-  $('.sidebar-section-header-text', node)?.textContent.trim();
+  firstOf(['.sidebar-section-header-text','[class*="section-header-text"]',
+    '[class*="section-header"] button','[class*="section-header"] a',
+    'button','a'], node)?.textContent.trim();
 const rankOf = (node) => rank.get(titleToId.get(titleOf(node))) ?? 1e4;
 const saveOrder = () => {
   const ids = sections().map((n) => titleToId.get(titleOf(n)))
@@ -681,7 +745,7 @@ const applyDomOrder = () => {
 };
 let footerOpen = false; // 弹出列表状态，Ember 重渲染后按此恢复
 const clearChatActive = () => {
-  const icon = $('.chat-header-icon');
+  const icon = chatIconEl();
   const li = icon?.closest('li');
   // 粉色高亮根因：原生 has-chat 类 + li/button/icon 多处 active
   // 残留，旧版只清 li.active。全部清 + 延迟确认抽屉已隐藏后
@@ -694,7 +758,7 @@ const clearChatActive = () => {
   });
   if (li) $('button,a', li)?.setAttribute('aria-expanded', 'false');
   setTimeout(() => {
-    const d = $('.chat-drawer');
+    const d = chatDrawerEl();
     const hidden = !d || getComputedStyle(d).display === 'none' ||
       d.getBoundingClientRect().height === 0;
     if (hidden) document.documentElement.classList.remove('has-chat');
@@ -745,7 +809,7 @@ addEventListener('resize', () => { if (footerOpen) positionFooterPopup(); });
 // 覆盖列表/搜索焦点，关法先 ui.closeChat、仍开着点原生图标 toggle
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || footerOpen) return;
-  const drawer = $('.chat-drawer');
+  const drawer = chatDrawerEl();
   const open = document.documentElement.classList.contains('has-chat') ||
     (!!drawer && drawer.getClientRects().length > 0 &&
      drawer.getBoundingClientRect().height > 0 &&
@@ -757,36 +821,46 @@ window.addEventListener('keydown', (e) => {
   const bound = ui.closeChat.__ldplus;
   ui.closeChat();
   if (!bound) setTimeout(() => {
-    const d = $('.chat-drawer');
+    const d = chatDrawerEl();
     const still = document.documentElement.classList.contains('has-chat') ||
       (!!d && d.getClientRects().length > 0 &&
        d.getBoundingClientRect().height > 0);
     if (!still) return;
-    const btn = $('.chat-header-icon')?.closest('li')
-      ?.querySelector('button,a') ?? $('.chat-header-icon');
+    const btn = chatIconEl()?.closest('li')
+      ?.querySelector('button,a') ?? chatIconEl();
     btn?.click();
   }, 120);
 }, true);
 // 分类（Lin定）：主题相关（主题选择/颜色模式）+ 快捷键进弹出列表；
 // 筛选/设置/添加自定义版块等无关项留外边。识别不了的一律留外，宁漏收不错收。
 const footerPopupItem = (node) => {
-  const hint = [node.className, node.title, node.getAttribute?.('aria-label'),
-    node.textContent].join(' ');
-  return /keyboard-shortcuts|快捷键/.test(hint) ||
-    /theme|color-scheme|interface-color|主题|颜色模式|外观/.test(hint) ||
-    !!$('.theme-selector,.interface-color-selector,.color-scheme-selector', node);
+  const hint = hintOf(node);
+  return /keyboard|快捷键/.test(hint) ||
+    /theme|color-scheme|interface-color|paintbrush|palette|主题|颜色模式|外观/.test(hint) ||
+    !!firstOf(['.theme-selector,.interface-color-selector,.color-scheme-selector',
+      '[class*="theme-selector"]','[class*="color-selector"]',
+      '[class*="color-scheme"]'], node);
 };
 // 菜单行类别表（7.11.3 补：此前 kinds 未定义，setupSidebar
 // 命中候选即抛错，弹出菜单空、原生控件留底栏溢出截断）。
 // 匹配序：颜色/快捷键先于主题（其 hint 可能含 theme 字样）；
 // order 决定行序：主题、颜色模式、键盘快捷键。
 const kinds = [
-  ['color', /color-scheme|interface-color|颜色模式|外观/, 'circle-half-stroke', '颜色模式', 1],
-  ['keys', /keyboard-shortcuts|快捷键/, 'keyboard', '键盘快捷键', 2],
-  ['theme', /theme|主题/, 'paintbrush', '主题', 0],
+  ['color', /color-scheme|interface-color|circle-half|颜色模式|外观/, 'circle-half-stroke', '颜色模式', 1],
+  ['keys', /keyboard|快捷键/, 'keyboard', '键盘快捷键', 2],
+  ['theme', /theme|paintbrush|palette|主题/, 'paintbrush', '主题', 0],
 ];
 const setupSidebar = () => {
-  const footer = $('.sidebar-footer-container');
+  let footer = sidebarFooterEl();
+  if (!footer) {
+    // 某主题不渲染底栏容器时自建一个挂侧栏底部，功能不依赖主题结构；
+    // 原生控件仍从侧栏区域多路查找移入（见 candidates）
+    const root = sidebarRootEl();
+    if (root) {
+      footer = el('div', 'sidebar-footer-container ldplus-footer-own');
+      root.append(footer);
+    }
+  }
   if (footer) {
     let toggle = $('.ldplus-footer-toggle', footer);
     let popup = $('.ldplus-footer-popup'); // 挂 body 脱离侧栏裁剪
@@ -810,17 +884,29 @@ const setupSidebar = () => {
       popup = el('div', 'menu-panel drop-down ldplus-footer-popup');
       document.body.append(popup);
     }
-    // 候选项：底部行直子项；若包在 actions 容器里则展开一层
-    const candidates = [...footer.children].flatMap((n) =>
+    // 候选项多路兜底（不依赖主题 DOM 层级）：底栏直子项展开任意
+    // actions 包装层 + 侧栏区域内按语义类名深找主题/颜色/快捷键控件，
+    // 深找结果上提为控件根（select-kit/按钮本体），去重后统一分类
+    const direct = [...footer.children].flatMap((n) =>
       n === toggle || n === popup ? [] :
-      n.classList.contains('sidebar-footer-actions') ? [...n.children] : [n]);
+      /footer-actions|footer__actions/.test(n.className) ? [...n.children] : [n]);
+    const region = sidebarRootEl() ?? footer;
+    const deep = $$('.theme-selector,.interface-color-selector,' +
+      '.color-scheme-selector,[class*="theme-selector"],' +
+      '[class*="color-scheme"],[class*="keyboard-shortcuts"],' +
+      '[aria-label*="keyboard" i],[title*="快捷键"]', region)
+      .filter((n) => !n.closest('.ldplus-footer-popup'))
+      .map((n) => { const kit = n.closest('.select-kit');
+        const par = kit?.parentElement;
+        return par && par.children.length === 1 ? par : (kit ?? n); });
+    const candidates = [...new Set([...direct, ...deep])]
+      .filter((n) => n !== toggle && !n.closest('.ldplus-footer-popup'));
     // 原生控件直接移入统一行可见（7.11.2）：不再代理隐藏控件。
     // 行 = 图标+标签+原生控件（右端）；点行空白转发真实 click
     // 给可见控件本体，下拉/弹窗由原生逻辑自己开。
     for (const node of candidates) {
       if (!footerPopupItem(node)) continue;
-      const hint = [node.className, node.title,
-        node.getAttribute?.('aria-label'), node.textContent].join(' ');
+      const hint = hintOf(node);
       const [kind, , iconName, label] =
         kinds.find(([, re]) => re.test(hint)) ?? kinds[0];
       let row = $(`[data-ldplus-row="${kind}"]`, popup);
@@ -866,7 +952,7 @@ const setupSidebar = () => {
     toggle.style.display = popup.children.length ? '' : 'none';
   }
   for (const node of sections()) {
-    const wrapper = $('.sidebar-section-header-wrapper', node);
+    const wrapper = firstOf(['.sidebar-section-header-wrapper','[class*="section-header-wrapper"]','[class*="section-header"]'], node);
     if (!wrapper || wrapper.dataset.ldplus) continue;
     wrapper.dataset.ldplus = '1';
     const handle = el('span', 'ldplus-handle',
@@ -876,8 +962,10 @@ const setupSidebar = () => {
     handle.title = '拖动排序';
     wrapper.prepend(handle);
     // 展开键移到最右边，点击转发给标题按钮
-    const caret = $('.sidebar-section-header-caret', wrapper);
-    const btn = $('.sidebar-section-header', wrapper);
+    const caret = firstOf(['.sidebar-section-header-caret',
+      '[class*="header-caret"]','[class*="caret"]'], wrapper);
+    const btn = firstOf(['.sidebar-section-header',
+      '[class*="section-header"] button','button','a'], wrapper);
     if (caret && btn) {
       caret.addEventListener('click', (e) => { e.stopPropagation(); btn.click(); });
       wrapper.append(caret);
@@ -913,7 +1001,7 @@ const dragHandlers = {
     document.documentElement.classList.add('ldplus-dragging');
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', '');
-    const wrapper = $('.sidebar-section-header-wrapper', node);
+    const wrapper = firstOf(['.sidebar-section-header-wrapper','[class*="section-header-wrapper"]','[class*="section-header"]'], node);
     const r = wrapper.getBoundingClientRect();
     e.dataTransfer.setDragImage(wrapper, e.clientX - r.left, e.clientY - r.top);
   },
@@ -960,7 +1048,8 @@ const ui = {
 };
 let header = null; // {post, notif, panel, ownSearch}
 let notifMode = false; // 铃铛打开小窗时为真：显示页签列、不跳个人资料页
-const nativeMenu = () => $('.d-header .user-menu:not(#ldplus-panel)');
+const nativeMenu = () => firstOf(['.d-header .user-menu:not(#ldplus-panel)',
+  '.user-menu:not(#ldplus-panel)','[class*="user-menu"]:not(#ldplus-panel)']);
 const headerLi = (title, iconName, popup = false) => el('li',
   'header-dropdown-toggle',
   `<button class="btn no-text btn-icon icon btn-flat" title="${title}" ` +
@@ -969,10 +1058,13 @@ const headerLi = (title, iconName, popup = false) => el('li',
   `type="button">${icon(iconName)}</button>`);
 // 顶栏顺序每次校准；原生搜索钮会整颗不渲染，缺席补同款钮、回来撤掉
 const ensureHeaderOrder = () => {
-  const icons = $('.d-header-icons');
-  const avatar = document.getElementById('current-user');
+  const icons = headerIconsEl();
+  const avatar = currentUserEl();
   if (!icons || !avatar || !header) return;
-  const nativeSearch = $('.search-dropdown:not(.ldplus-search)', icons);
+  const nativeSearch = firstOf(['.search-dropdown:not(.ldplus-search)',
+    '[class*="search-dropdown"]:not(.ldplus-search)'], icons) ??
+    $$('li', icons).find((n) => n !== header.ownSearch &&
+      /search|搜索/.test(hintOf(n)) && !n.classList.contains('ldplus-search'));
   if (nativeSearch && header.ownSearch) {
     header.ownSearch.remove();
     header.ownSearch = null;
@@ -995,7 +1087,7 @@ const ensureHeaderOrder = () => {
     });
     header.ownSearch = li;
   }
-  const chat = $('.chat-header-icon', icons)?.closest('li');
+  const chat = chatIconEl(icons)?.closest('li');
   const want = [header.post, nativeSearch ?? header.ownSearch, chat,
     header.notif, header.panel, avatar].filter(Boolean);
   const cur = [...icons.children].filter((n) => want.includes(n));
@@ -1074,7 +1166,7 @@ const setupNotif = (icons, avatar) => {
 // 无列表视图（会话/搜索）用满上限；列表少卡矮、多卡高封 490。
 let chatFitNode = null, chatFitTimer;
 const fitChatCard = () => {
-  const drawer = $('.chat-drawer');
+  const drawer = chatDrawerEl();
   if (!drawer || !drawer.getClientRects().length) return;
   const content = $('.chat-drawer-content', drawer);
   if (!content) return;
@@ -1157,14 +1249,14 @@ const fitChatCard = () => {
 // 聊天协调：开抽屉前关其他下拉；外部 pointerdown/Esc 关抽屉
 // （原生关闭只是隐藏，草稿保留）。
 const setupChat = (icons) => {
-  const chatIcon = $('.chat-header-icon', icons);
+  const chatIcon = chatIconEl(icons);
   if (!chatIcon) return;
   const chatLi = chatIcon.closest('li') ?? chatIcon;
   const nativeBtn = chatIcon.matches('button,a')
     ? chatIcon : $('button,a', chatIcon) ?? chatIcon;
   const drawerOpen = () => {
     if (document.documentElement.classList.contains('has-chat')) return true;
-    const d = $('.chat-drawer');
+    const d = chatDrawerEl();
     return !!d && getComputedStyle(d).display !== 'none' &&
       d.getBoundingClientRect().width > 0;
   };
@@ -1223,7 +1315,7 @@ const setupPanel = (icons, avatar) => {
   panel.id = 'ldplus-panel';
   panel.hidden = true;
   // 挂进页眉 .panel，原生 drop-down 定位（top:100%/right:5px）才对齐按钮行
-  (icons.closest('.panel') ?? document.body).append(panel);
+  (icons.closest('.panel') ?? firstOf(['.d-header .wrap','.d-header','header']) ?? document.body).append(panel);
   // 状态：先读加载器写的缓存即时渲染，再请求新鲜数据
   let ext = null;    // 加载器回传 {ldc, connect, cdk, ts}
   let extAsked = 0;  // 上次请求时间；旧加载器不回传时据此显示提示
@@ -1407,7 +1499,7 @@ const setupPanel = (icons, avatar) => {
   const TABS = [['reqs', '要求', 'list'], ['bookmarks', '收藏', 'bookmark']];
   const render = () => {
     const { level, target } = levelInfo();
-    const avatarSrc = $('#current-user img.avatar')?.src ?? '';
+    const avatarSrc = firstOf(['#current-user img.avatar','.current-user img','header img.avatar'])?.src ?? '';
     const sub = [
       level !== null ? (target ? `Lv${level} → Lv${target}` : `Lv${level}`) : '',
       readingText(),
@@ -1514,8 +1606,19 @@ const setupPanel = (icons, avatar) => {
   return li;
 };
 const setupHeader = () => {
-  const icons = $('.d-header-icons');
-  const avatar = document.getElementById('current-user');
+  const icons = headerIconsEl();
+  const avatar = currentUserEl();
+  if (!username) {
+    // 不依赖侧栏分区数据：preload currentUser / 头像语义属性兜底
+    try {
+      const pre = JSON.parse(document.getElementById('data-preloaded')
+        ?.dataset?.preloaded ?? '{}');
+      const cu = typeof pre.currentUser === 'string'
+        ? JSON.parse(pre.currentUser) : pre.currentUser;
+      username = cu?.username ?? null;
+    } catch {}
+    username ??= avatar?.querySelector('img')?.alt?.trim() || null;
+  }
   if (!icons || !avatar || !username || icons.dataset.ldplusHeader) return;
   icons.dataset.ldplusHeader = '1';
   const post = headerLi('发帖', 'far-pen-to-square');
@@ -1539,7 +1642,9 @@ const setup = () => {
   setupHeader();
   ensureHeaderOrder();
   // logo 宽图方裁只露图标 + 放大文字；picture 明暗切换归站点管
-  const logo = document.getElementById('site-logo');
+  const logo = document.getElementById('site-logo') ??
+    firstOf(['.d-header .title img','.d-header [class*="logo"] img',
+      'header a[href="/"] img']);
   if (logo && !logo.closest('.ldplus-logo')) {
     const pic = logo.closest('picture') ?? logo;
     const wrap = el('span', 'ldplus-logo');
@@ -1569,8 +1674,8 @@ const setup = () => {
   }
   if (!menu) notifMode = false;
   // 聊天/原生搜索激活态同步（自查）
-  const chatLi = $('.chat-header-icon')?.closest('li');
-  const chatDrawer = $('.chat-drawer');
+  const chatLi = chatIconEl()?.closest('li');
+  const chatDrawer = chatDrawerEl();
   const chatVisible = !!chatDrawer &&
     getComputedStyle(chatDrawer).display !== 'none' &&
     chatDrawer.getBoundingClientRect().height > 0;
@@ -1580,7 +1685,7 @@ const setup = () => {
   chatLi?.classList.toggle('active',
     document.documentElement.classList.contains('has-chat') && chatVisible);
   fitChatCard();
-  const nativeSearchLi = $('.search-dropdown:not(.ldplus-search)');
+  const nativeSearchLi = firstOf(['.search-dropdown:not(.ldplus-search)','[class*="search-dropdown"]:not(.ldplus-search)']);
   if (nativeSearchLi) {
     const v = !!svc('service:search')?.visible;
     nativeSearchLi.classList.toggle('active', v);
@@ -1601,7 +1706,7 @@ const observer = new MutationObserver(() => {
 });
 const watchRoots = () => {
   if (observing?.length === 2 && observing.every((n) => n.isConnected)) return;
-  const roots = [$('.sidebar-wrapper, .sidebar-sections'), $('.d-header')]
+  const roots = [sidebarRootEl(), firstOf(['.d-header','header'])]
     .filter(Boolean);
   const key = roots.length === 2 ? roots : [document.body];
   if (observing?.length === key.length &&
