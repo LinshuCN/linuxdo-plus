@@ -1,9 +1,10 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      8.2.0
+// @version      8.4.4
 // @description  加载器：注入本体到页面上下文，并为本体提供跨域数据（LDC/CDK/Connect 等级要求）
 // @match        https://linux.do/*
+// @match        https://idcflare.com/*
 // @match        https://cdk.linux.do/*
 // @run-at       document-start
 // @grant        GM_xmlhttpRequest
@@ -17,18 +18,27 @@
 // @connect      credit.linux.do
 // @connect      cdk.linux.do
 // @connect      connect.linux.do
+// @connect      connect.idcflare.com
 // ==/UserScript==
 // 加载器架构：缓存本体同步注入（document-start 不等网络）+ 后台查新版；
 // 数据服务统一 gmGet，LDC/Connect 直连跨域，CDK 走同源 iframe 桥绕 Cloudflare。
 (() => {
   'use strict';
+  // 站点接口（与本体同构，改一处记得同步另一文件）：加站 = 表里加一行 + 头部 @match/@connect
+  const SITES = { 'linux.do': {}, 'idcflare.com': {} };
+  const SITE = (() => {
+    const host = location.hostname;
+    return { host, connectUrl: `https://connect.${host}/`,
+      dataCacheKey: `ldplus-data-cache-${host}` };
+  })();
+  const SITE_ORIGINS = Object.keys(SITES).map((h) => `https://${h}`);
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
   };
   // ---- CDK 域：只做数据桥接（同源 fetch），不注入本体 ----
   if (location.hostname === 'cdk.linux.do') {
-    const bridge = async () => {
+    const bridge = async (origin = SITE_ORIGINS[0]) => {
       let payload;
       try {
         const r = await fetch('https://cdk.linux.do/api/v1/oauth/user-info',
@@ -48,12 +58,15 @@
       try {
         (unsafeWindow.parent || window.parent).postMessage(
           { type: 'ldplus-cdk-data', payload: { ...payload, ts: Date.now() } },
-          'https://linux.do');
+          origin);
       } catch {}
     };
     bridge();
     window.addEventListener('message', (e) => {
-      if (e.data?.type === 'ldplus-cdk-request') bridge();
+      if (e.data?.type === 'ldplus-cdk-request' &&
+          SITE_ORIGINS.includes(e.origin)) {
+        bridge(e.origin);
+      }
     });
     return;
   }
@@ -256,7 +269,7 @@
         Referer: 'https://credit.linux.do/home',
         Origin: 'https://credit.linux.do',
       }).then(jsonResult),
-      gmGet('https://connect.linux.do/', { Accept: 'text/html' })
+      gmGet(SITE.connectUrl, { Accept: 'text/html' })
         .then((r) => (r?.status === 200 ? parseConnect(r.responseText) : null)),
       fetchCdk(),
     ]).then(([ldcRes, connect, cdk]) => {
@@ -264,17 +277,18 @@
       // 瘦身：只回传/缓存面板需要的字段
       const ldc = ldcRes.error ? { error: ldcRes.error }
         : { available_balance: ldcRes.data?.available_balance };
-      lastPayload = { ldc, connect, cdk, ts: Date.now() };
+      lastPayload = { site: SITE.host, ldc, connect, cdk, ts: Date.now() };
       return lastPayload;
     });
     return fetching;
   };
+  // 数据服务双站注册：Connect 按当前站分流（connect.<本站>），LDC/CDK 同账号；cdk 域已在上方 return
   window.addEventListener('message', (e) => {
     // 沙箱 window 与页面 window 非同一对象，只能校验 origin
     if (e.origin !== location.origin ||
         e.data?.type !== 'ldplus-request-data') return;
     fetchAll().then((payload) => {
-      store.set('ldplus-data-cache', JSON.stringify(payload));
+      store.set(SITE.dataCacheKey, JSON.stringify(payload));
       (unsafeWindow || window).postMessage(
         { type: 'ldplus-data', payload }, location.origin);
     });

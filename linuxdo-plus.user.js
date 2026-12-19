@@ -1,13 +1,33 @@
 // ==UserScript==
 // @name         LINUX DO Plus
 // @namespace    linshu
-// @version      7.6.1
+// @version      7.8.4
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
+// @match        https://idcflare.com/*
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
 // 本体（页面上下文）：数据层拦截 + DOM 挂原生类，视觉交站点 CSS。
+// 双站全功能：发帖触发当前站原生新建话题；等级数据按本站（connect.<本站>+本站 summary），LDC/CDK 同账号。
+// ---------- 站点接口 ----------
+// 核心只认 SITE：改功能双站一起生效，站点差异只在下表各一份实现。
+// 接口字段：host / name（null 时取 logo alt）/ fallbackName / orderKey；
+// 派生：connectUrl / dataCacheKey / logoText(logo)。加第三站 = 表里加一行 + 头部 @match。
+const SITES = {
+  'linux.do': { name: 'LINUX DO', orderKey: 'linuxdo-sidebar-order' }, // 老 key 不丢已有顺序
+  'idcflare.com': { name: null, fallbackName: 'IDCFlare',
+    orderKey: 'ldplus-sidebar-order-idcflare.com' },
+};
+const SITE = (() => {
+  const host = location.hostname;
+  const impl = SITES[host] ?? { name: null, fallbackName: host,
+    orderKey: `ldplus-sidebar-order-${host}` };
+  return { ...impl, host,
+    connectUrl: `https://connect.${host}/`,
+    dataCacheKey: `ldplus-data-cache-${host}`,
+    logoText: (logo) => impl.name ?? (logo.alt?.trim() || impl.fallbackName) };
+})();
 // ---------- 工具 ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -165,7 +185,7 @@ document.documentElement.append(Object.assign(el('style'), {
 }));
 // ---------- 数据层 ----------
 // 顺序不存在代码里：拖动后按版块 id 存 localStorage，加载时在数据层排好。
-const ORDER_KEY = 'linuxdo-sidebar-order';
+const ORDER_KEY = SITE.orderKey; // 排序按站点隔离
 let rank;
 try {
   rank = new Map(JSON.parse(localStorage.getItem(ORDER_KEY) ?? '[]')
@@ -351,7 +371,7 @@ const headerLi = (title, iconName) => el('li', 'header-dropdown-toggle',
 const ensureHeaderOrder = () => {
   const icons = $('.d-header-icons');
   const avatar = document.getElementById('current-user');
-  if (!icons || !avatar || !header?.post.isConnected) return;
+  if (!icons || !avatar || !header) return;
   const nativeSearch = $('.search-dropdown:not(.ldplus-search)', icons);
   if (nativeSearch && header.ownSearch) {
     header.ownSearch.remove();
@@ -510,7 +530,8 @@ const setupPanel = (icons, avatar) => {
   let ext = null;    // 加载器回传 {ldc, connect, cdk, ts}
   let extAsked = 0;  // 上次请求时间；旧加载器不回传时据此显示提示
   let tab = 'reqs';
-  try { ext = JSON.parse(localStorage.getItem('ldplus-data-cache') ?? 'null'); } catch {}
+  try { ext = JSON.parse(localStorage.getItem(SITE.dataCacheKey) ?? 'null'); } catch {}
+  if (ext && ext.site && ext.site !== SITE.host) ext = null; // 防跨站缓存串数据
   window.addEventListener('message', (e) => {
     if (e.source === window && e.data?.type === 'ldplus-data') {
       ext = e.data.payload;
@@ -594,21 +615,32 @@ const setupPanel = (icons, avatar) => {
     if (fetched && !panel.hidden) render();
   });
   // 等级要求：Connect 解析优先；拿不到用 summary + TL3 公开门槛兜底（部分项）
-  const TL3 = [
-    ['访问天数', 'days_visited', 50], ['浏览话题', 'topics_entered', 500],
-    ['已读帖子', 'posts_read_count', 20000], ['回复', 'post_count', 10],
-    ['送出赞', 'likes_given', 30], ['获赞', 'likes_received', 20],
-  ];
+  // Connect 只对 Lv2+ 开放；Lv0/1 按 Discourse 公开门槛用本站 summary 算
+  // （与 LDStatus/参考脚本口径一致），Lv2 兜底为 TL3 公开门槛部分项
+  const REQ_BY_LEVEL = {
+    0: [['浏览话题', 'topics_entered', 5], ['已读帖子', 'posts_read_count', 30],
+        ['阅读时长(分钟)', 'time_read', 600, 60]],
+    1: [['访问天数', 'days_visited', 15], ['送出赞', 'likes_given', 1],
+        ['获赞', 'likes_received', 1], ['浏览话题', 'topics_entered', 20],
+        ['已读帖子', 'posts_read_count', 100], ['阅读时长(分钟)', 'time_read', 3600, 60]],
+    2: [['访问天数', 'days_visited', 50], ['浏览话题', 'topics_entered', 500],
+        ['已读帖子', 'posts_read_count', 20000], ['回复', 'post_count', 10],
+        ['送出赞', 'likes_given', 30], ['获赞', 'likes_received', 20]],
+  };
   const reqItems = () => {
     const items = ext?.connect?.items;
     if (items?.length) return { items, partial: false };
     const summary = summaryCache.get();
     if (!summary) return { items: [], partial: true };
+    const lvl = pickLevel(summary.trust_level, trustLevel, levelFromPage()) ?? 2;
+    const table = REQ_BY_LEVEL[Math.min(lvl, 2)];
     return {
-      partial: true,
-      items: TL3.map(([name, key, req]) => ({
-        name, cur: summary[key] ?? 0, req, met: (summary[key] ?? 0) >= req,
-      })),
+      partial: lvl >= 2,
+      items: table.map(([name, key, req, div]) => {
+        const cur = div ? Math.floor((summary[key] ?? 0) / div) : summary[key] ?? 0;
+        const need = div ? req / div : req;
+        return { name, cur, req: need, met: (summary[key] ?? 0) >= req };
+      }),
     };
   };
   const levelInfo = () => {
@@ -705,7 +737,7 @@ const setupPanel = (icons, avatar) => {
           '</div></div>' +
           scoreRow() + reqsHtml() +
           `<div class="ldplus-ft"><span>${esc(updated)}</span>` +
-          '<a href="https://connect.linux.do/" target="_blank" rel="noopener">' +
+          `<a href="${SITE.connectUrl}" target="_blank" rel="noopener">` +
           '信任等级规则</a></div>') +
       '</div></div></div>';
   };
@@ -771,7 +803,6 @@ const setupHeader = () => {
   const avatar = document.getElementById('current-user');
   if (!icons || !avatar || !username || icons.dataset.ldplusHeader) return;
   icons.dataset.ldplusHeader = '1';
-  // 发帖：顶栏最左，点击转发给侧边栏原新建话题按钮（编辑器行为不变）
   const post = headerLi('发帖', 'far-pen-to-square');
   $('button', post).addEventListener('click', () => {
     const btn = document.getElementById('create-topic');
@@ -799,7 +830,7 @@ const setup = () => {
     const pic = logo.closest('picture') ?? logo;
     const wrap = el('span', 'ldplus-logo');
     const text = el('span');
-    text.textContent = 'LINUX DO';
+    text.textContent = SITE.logoText(logo);
     pic.replaceWith(wrap);
     wrap.append(pic, text);
   }
