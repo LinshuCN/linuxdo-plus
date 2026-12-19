@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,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
-// @version      7.11.10
+// @version      7.11.11
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -608,8 +608,26 @@ document.documentElement.append(Object.assign(el('style'), {
          藏包装层直子图标（DMenu 本体按钮的图标不是直子包装层，
          不受影响，仍是右端控件的可见 affordance） */
       .ldplus-footer-row:is([data-ldplus-row=theme],
-        [data-ldplus-row=palette]) .ldplus-footer-native > .d-icon
+        [data-ldplus-row=palette])
+        .ldplus-footer-native:not(button):not(a) > .d-icon
         {display:none!important}
+      /* 配色/拥挤度原生控件本体就是 DMenu 图标按钮：其图标是
+         button 直子 svg，上面的藏图标规则若不排除 button 本体，
+         会把右端控件的唯一图标藏掉、整行只剩标签（真机颜色行
+         右侧无控件）。本体按钮图标强制可见居中、占满控件列 */
+      .ldplus-footer-row > :is(button,a).ldplus-footer-native{
+        width:100%!important;justify-content:center!important}
+      .ldplus-footer-row > :is(button,a).ldplus-footer-native
+        > .d-icon{display:block!important;flex:none!important}
+      /* 主题行控件错位：包装层内 select-kit 必须占满控件列，
+         包装层自带标签/图标残留不得把下拉挤偏；子项一律可收缩 */
+      .ldplus-footer-row[data-ldplus-row=theme]
+        > .ldplus-footer-native{align-self:center!important}
+      .ldplus-footer-row[data-ldplus-row=theme]
+        .ldplus-footer-native > *{flex:1 1 auto!important;min-width:0!important}
+      .ldplus-footer-row[data-ldplus-row=theme]
+        .ldplus-footer-native .select-kit{flex:1 1 auto!important;
+        width:100%!important}
       /* 主题弹出窗口（select-kit 下拉体）定位/可见/对齐：
          锚控件右缘向上展开，宽度至少与控件等宽、按内容放宽到
          令牌上限；展开态强制可见可点，不被行/菜单 overflow 裁剪。
@@ -692,6 +710,12 @@ document.documentElement.append(Object.assign(el('style'), {
       .d-header-icons li:not(.active):has(.chat-header-icon)
         > :is(button,a):not(:hover):not(:focus-visible){
         background:transparent!important;background-color:transparent!important}
+      /* Esc 关后实心高亮不复位：li.active 已摘但 button/icon 层
+         active 残留仍涂深色。非 active 时图标色一并强制回原生
+         次级色（悬停/聚焦除外，保留原生预选反馈） */
+      .d-header-icons li:not(.active):has(.chat-header-icon)
+        > :is(button,a):not(:hover):not(:focus-visible) .d-icon{
+        color:var(--ldp-text-muted)!important}
       .d-header-icons li.active .btn{color:var(--ldp-text)}
       .d-header-icons li.active .d-icon{color:var(--ldp-text)}
     `,
@@ -766,25 +790,43 @@ const applyDomOrder = () => {
   }
 };
 let footerOpen = false; // 弹出列表状态，Ember 重渲染后按此恢复
+// 抽屉是否真可见：has-chat 只是原生状态类，Esc 关闭后可能残留，
+// 不能单独当「开着」——旧版 drawerOpen 见 has-chat 即真，关闭兜底
+// 在抽屉已隐藏时仍合成点原生钮把聊天 toggle 回开/状态脱节，
+// 图标实心高亮不复位。可见性只认抽屉本身的渲染盒。
+const chatVisible = () => {
+  const d = chatDrawerEl();
+  return !!d && d.getClientRects().length > 0 &&
+    d.getBoundingClientRect().height > 0 &&
+    getComputedStyle(d).display !== 'none' &&
+    getComputedStyle(d).visibility !== 'hidden';
+};
 const clearChatActive = () => {
-  const icon = chatIconEl();
-  const li = icon?.closest('li');
-  // 粉色高亮根因：原生 has-chat 类 + li/button/icon 多处 active
-  // 残留，旧版只清 li.active。全部清 + 延迟确认抽屉已隐藏后
-  // 摘 has-chat（原生涂底规则挂在这个类上）
-  [li, icon, li && $('button,a', li)].filter(Boolean).forEach((n) => {
-    n.classList.remove('active', '--active', 'is-active');
-    n.removeAttribute?.('aria-expanded');
-    n.style?.removeProperty('background');
-    n.style?.removeProperty('background-color');
-  });
-  if (li) $('button,a', li)?.setAttribute('aria-expanded', 'false');
-  setTimeout(() => {
-    const d = chatDrawerEl();
-    const hidden = !d || getComputedStyle(d).display === 'none' ||
-      d.getBoundingClientRect().height === 0;
-    if (hidden) document.documentElement.classList.remove('has-chat');
-  }, 180);
+  const wipe = () => {
+    const icon = chatIconEl();
+    const li = icon?.closest('li');
+    // 粉色/实心高亮根因：原生 has-chat 类 + li/button/icon 多处
+    // active 残留。li 及其全部后代一并清（Ember 重渲染可能把
+    // active 挂在内层 svg/use 包装上），aria 同步复位
+    const nodes = li ? [li, ...li.querySelectorAll('*')]
+      : [icon].filter(Boolean);
+    nodes.forEach((n) => {
+      n.classList?.remove('active', '--active', 'is-active');
+      n.style?.removeProperty('background');
+      n.style?.removeProperty('background-color');
+      n.style?.removeProperty('color');
+    });
+    if (li) $('button,a', li)?.setAttribute('aria-expanded', 'false');
+    if (!chatVisible()) {
+      document.documentElement.classList.remove('has-chat');
+    }
+  };
+  wipe();
+  // Ember 关闭动画/重渲染可能在稍后把 active/has-chat 加回，
+  // 抽屉确认隐藏后在两个时点再清，防高亮残留
+  [180, 450].forEach((ms) => setTimeout(() => {
+    if (!chatVisible()) wipe();
+  }, ms));
 };
 document.addEventListener('pointerdown', (e) => {
   // 配色/拥挤度/颜色模式的 DMenu 内容 portal 到菜单外：
@@ -837,26 +879,25 @@ addEventListener('resize', () => { if (footerOpen) positionFooterPopup(); });
 // 覆盖列表/搜索焦点，关法先 ui.closeChat、仍开着点原生图标 toggle
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || footerOpen) return;
-  const drawer = chatDrawerEl();
-  const open = document.documentElement.classList.contains('has-chat') ||
-    (!!drawer && drawer.getClientRects().length > 0 &&
-     drawer.getBoundingClientRect().height > 0 &&
-     getComputedStyle(drawer).display !== 'none');
-  if (!open) return;
+  if (!chatVisible()) {
+    // 抽屉已关但 has-chat/active 残留（实心高亮）：Esc 只清残留，
+    // 绝不合成点原生钮——那会把聊天重新 toggle 开
+    if (document.documentElement.classList.contains('has-chat')) {
+      clearChatActive();
+    }
+    return;
+  }
   e.preventDefault();
   e.stopPropagation();
-  clearChatActive();
   const bound = ui.closeChat.__ldplus;
   ui.closeChat();
+  clearChatActive();
   if (!bound) setTimeout(() => {
-    const d = chatDrawerEl();
-    const still = document.documentElement.classList.contains('has-chat') ||
-      (!!d && d.getClientRects().length > 0 &&
-       d.getBoundingClientRect().height > 0);
-    if (!still) return;
+    if (!chatVisible()) return;
     const btn = chatIconEl()?.closest('li')
       ?.querySelector('button,a') ?? chatIconEl();
     btn?.click();
+    clearChatActive();
   }, 120);
 }, true);
 // 分类（Lin定）：主题/颜色（配色方案）/颜色模式/拥挤度（密度）
@@ -1118,6 +1159,15 @@ let header = null; // {post, notif, panel, ownSearch}
 let notifMode = false; // 铃铛打开小窗时为真：显示页签列、不跳个人资料页
 const nativeMenu = () => firstOf(['.d-header .user-menu:not(#ldplus-panel)',
   '.user-menu:not(#ldplus-panel)','[class*="user-menu"]:not(#ldplus-panel)']);
+// 菜单元素关闭后可能仍留在 DOM（隐藏/动画中），isConnected
+// 不能当「还开着」：旧版据此合成点头像兜底，userVisible 已
+// 置 false 时这一点头像反而把个人资料菜单 toggle 回开，
+// 与聊天同时出现残留。开合只认渲染可见性 + 服务状态。
+const menuVisible = (menu = nativeMenu()) => !!menu &&
+  menu.getClientRects().length > 0 &&
+  menu.getBoundingClientRect().height > 0 &&
+  getComputedStyle(menu).display !== 'none' &&
+  getComputedStyle(menu).visibility !== 'hidden';
 const headerLi = (title, iconName, popup = false) => el('li',
   'header-dropdown-toggle',
   `<button class="btn no-text btn-icon icon btn-flat" title="${title}" ` +
@@ -1169,26 +1219,32 @@ const setupNotif = (icons, avatar) => {
   let suppressAvatarSwitch = false;
   ui.closeNative = () => {
     const menu = nativeMenu();
-    if (!menu) return;
+    if (!menuVisible(menu)) { notifMode = false; return; }
     notifMode = false;
     const fallbackClick = () => {
+      // 只在菜单仍真可见时才合成点头像关闭；已隐藏时点头像
+      // 会把个人资料菜单重新 toggle 开（开聊天时同时残留根因）
+      if (!menuVisible()) return;
       suppressAvatarSwitch = true;
       document.getElementById('toggle-current-user')?.click();
-      suppressAvatarSwitch = false;
+      // Ember 可能异步处理合成点击，放行标志多留一会儿，
+      // 防头像 capture 处理器把这次关闭误切成个人资料页签
+      setTimeout(() => { suppressAvatarSwitch = false; }, 300);
     };
     try {
       const headerSvc = svc('service:header');
       if (!headerSvc) throw new Error('no container');
       headerSvc.userVisible = false;
-      // 置 false 后菜单应被 Ember 移除；还在说明状态与渲染脱节，兜底合成点
-      setTimeout(() => { if (menu.isConnected) fallbackClick(); }, 80);
+      // 置 false 后菜单应隐藏/移除；80ms 后仍真可见才兜底合成点
+      setTimeout(fallbackClick, 80);
     } catch { fallbackClick(); }
   };
   // 铃铛不在原生 secondaryTargetSelector 内，pointerdown 已被外部关闭
   // 关掉；先记状态，click 据此判定，否则点铃铛关不掉
   let bellWasNotif = false;
   li.addEventListener('pointerdown', () => {
-    bellWasNotif = !!nativeMenu()?.classList.contains('ldplus-notif');
+    const m = nativeMenu();
+    bellWasNotif = menuVisible(m) && m.classList.contains('ldplus-notif');
   }, true);
   $('button', li).addEventListener('click', () => {
     ui.closePanel();
@@ -1197,15 +1253,17 @@ const setupNotif = (icons, avatar) => {
     if (bellWasNotif) {
       bellWasNotif = false;
       notifMode = false;
-      if (menu?.classList.contains('ldplus-notif')) ui.closeNative();
+      if (menuVisible(menu) && menu.classList.contains('ldplus-notif')) {
+        ui.closeNative();
+      }
       return;
     }
-    if (menu && !menu.classList.contains('ldplus-notif')) {
+    if (menuVisible(menu) && !menu.classList.contains('ldplus-notif')) {
       notifMode = true;
       menu.classList.add('ldplus-notif');
       document.getElementById('user-menu-button-all-notifications')?.click();
     } else {
-      notifMode = !menu;
+      notifMode = !menuVisible(menu);
       document.getElementById('toggle-current-user')?.click();
     }
   });
@@ -1216,7 +1274,7 @@ const setupNotif = (icons, avatar) => {
     ui.closePanel();
     ui.closeChat();
     const menu = nativeMenu();
-    if (menu?.classList.contains('ldplus-notif')) {
+    if (menuVisible(menu) && menu.classList.contains('ldplus-notif')) {
       e.preventDefault();
       e.stopPropagation();
       notifMode = false;
@@ -1322,23 +1380,23 @@ const setupChat = (icons) => {
   const chatLi = chatIcon.closest('li') ?? chatIcon;
   const nativeBtn = chatIcon.matches('button,a')
     ? chatIcon : $('button,a', chatIcon) ?? chatIcon;
-  const drawerOpen = () => {
-    if (document.documentElement.classList.contains('has-chat')) return true;
-    const d = chatDrawerEl();
-    return !!d && getComputedStyle(d).display !== 'none' &&
-      d.getBoundingClientRect().width > 0;
-  };
+  // 开合只认抽屉可见性，不认 has-chat 残留类（见 chatVisible）
+  const drawerOpen = chatVisible;
   ui.closeChat = () => {
-    clearChatActive();
-    if (!drawerOpen()) return;
+    if (!drawerOpen()) { clearChatActive(); return; }
     try {
       const ev = svc('service:app-events');
       if (!ev) throw new Error('no container');
       ev.trigger('chat:toggle-close');
     } catch { /* 落到下方兜底 */ }
-    // 事件触发可能是空转（真机 Esc/再点关不掉）：稍后仍开着
-    // 就点原生按钮走原生 toggle 关闭
-    setTimeout(() => { if (drawerOpen()) nativeBtn.click(); }, 90);
+    // 事件触发可能是空转（真机 Esc/再点关不掉）：稍后抽屉仍
+    // 真可见才点原生按钮走原生 toggle 关闭；已隐藏绝不点，
+    // 否则 toggle 回开、图标高亮与抽屉状态脱节
+    setTimeout(() => {
+      if (drawerOpen()) nativeBtn.click();
+      clearChatActive();
+    }, 90);
+    clearChatActive();
   };
   ui.closeChat.__ldplus = true;
   // 同铃铛竞态：pointerdown 先记开合，原本开着拦下原生 toggle 并关，
@@ -1721,9 +1779,12 @@ const setup = () => {
     pic.replaceWith(wrap);
     wrap.append(pic, text);
   }
-  // 通知模式与原生菜单状态同步（Ember 重渲染后补挂类/跳页签）
+  // 通知模式与原生菜单状态同步（Ember 重渲染后补挂类/跳页签）；
+  // 菜单元素隐藏残留时不算开着，不补挂类、不点页签按钮，
+  // 否则开聊天等无关重渲染会把个人资料菜单带出来残留
   const menu = nativeMenu();
-  const notifOpen = !!menu?.classList.contains('ldplus-notif');
+  const menuOpen = menuVisible(menu);
+  const notifOpen = menuOpen && menu.classList.contains('ldplus-notif');
   header?.notif.classList.toggle('active', notifOpen);
   if (header?.notif) {
     $('button', header.notif)
@@ -1735,23 +1796,26 @@ const setup = () => {
     $('button', header.ownSearch)
       .setAttribute('aria-expanded', String(searchVisible));
   }
-  if (menu && notifMode) {
+  if (menuOpen && notifMode) {
     menu.classList.add('ldplus-notif');
-  } else if (menu && menu.dataset.tabId !== 'profile') {
+  } else if (menuOpen && menu.dataset.tabId !== 'profile') {
     document.getElementById('user-menu-button-profile')?.click();
   }
-  if (!menu) notifMode = false;
-  // 聊天/原生搜索激活态同步（自查）
+  if (!menuOpen) notifMode = false;
+  // 聊天/原生搜索激活态同步（自查）：抽屉不可见即全清
+  // li/button/icon 多处 active + has-chat，不只摘 li 一处，
+  // 否则 Esc 关后图标仍实心高亮
   const chatLi = chatIconEl()?.closest('li');
-  const chatDrawer = chatDrawerEl();
-  const chatVisible = !!chatDrawer &&
-    getComputedStyle(chatDrawer).display !== 'none' &&
-    chatDrawer.getBoundingClientRect().height > 0;
-  if (chatDrawer && !chatVisible) {
+  const visible = chatVisible();
+  if (!visible) {
     document.documentElement.classList.remove('has-chat');
+    if (chatLi) [chatLi, ...chatLi.querySelectorAll('*')].forEach((n) =>
+      n.classList?.remove('active', '--active', 'is-active'));
+    if (chatLi) $('button,a', chatLi)
+      ?.setAttribute('aria-expanded', 'false');
+  } else {
+    chatLi?.classList.add('active');
   }
-  chatLi?.classList.toggle('active',
-    document.documentElement.classList.contains('has-chat') && chatVisible);
   fitChatCard();
   const nativeSearchLi = firstOf(['.search-dropdown:not(.ldplus-search)','[class*="search-dropdown"]:not(.ldplus-search)']);
   if (nativeSearchLi) {
