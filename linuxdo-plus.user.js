@@ -2,7 +2,7 @@
 // @name         LINUX DO Plus
 // @namespace    linshu
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAMTGlDQ1BJQ0MgUHJvZmlsZQAAeJyVVwdYU1cbPndkQggQiICMsJcgIiOAjBBW2BtBVEISIIwYE4KKGymtYN0ighOtMhStVkCKC7UuiuLexYGKUou1uJX/hABa+o/n/57n3Pve93znPd/33XPHAYDexZdKc1FNAPIk+bLYYH/W5OQUFukZQIAm0AF6gMQXyKWc6OhwAG34/Hd7fQ16Q7vsoNT6Z/9/NS2hSC4AAImGOF0oF+RB/BMAeKtAKssHgCiFvPmsfKkSr4VYRwYDhLhGiTNVuFWJ01X44qBPfCwX4kcAkNX5fFkmABp9kGcVCDKhDh1mC5wkQrEEYj+IffLyZgghXgSxDfSBc9KV+uz0r3Qy/6aZPqLJ52eOYFUug0YOEMulufw5/2c5/rfl5SqG57CGTT1LFhKrzBnW7VHOjDAlVof4rSQ9MgpibQBQXCwc9FdiZpYiJEHlj9oI5FxYM8CEeJI8N443xMcK+QFhEBtCnCHJjQwf8inKEAcpfWD90ApxPi8eYj2Ia0TywLghn2OyGbHD817LkHE5Q/xTvmwwBqX+Z0VOAkelj2lniXhD+phjYVZ8EsRUiAMKxImREGtAHCnPiQsb8kktzOJGDvvIFLHKXCwglokkwf4qfaw8QxYUO+Rflycfzh07liXmRQ7hS/lZ8SGqWmGPBPzB+GEuWJ9IwkkY1hHJJ4cP5yIUBQSqcsfJIklCnIrH9aT5/rGqsbidNDd6yB/3F+UGK3kziOPlBXHDYwvy4eJU6eMl0vzoeFWceGU2PzRaFQ++D4QDLggALKCALR3MANlA3NHb1AuvVD1BgA9kIBOIgMMQMzwiabBHAo9xoBD8DpEIyEfG+Q/2ikAB5D+NYpWceIRTHR1AxlCfUiUHPIY4D4SBXHitGFSSjESQCB5BRvyPiPiwCWAOubAp+/89P8x+YTiQCR9iFMMzsujDnsRAYgAxhBhEtMUNcB/cCw+HRz/YnHE27jGcxxd/wmNCJ+EB4Sqhi3BzurhINirKCNAF9YOG6pP+dX1wK6jpivvj3lAdKuNM3AA44C5wHg7uC2d2hSx3KG5lVVijtP+WwVd3aMiP4kRBKWMofhSb0SM17DRcR1SUtf66PqpY00fqzR3pGT0/96vqC+E5bLQn9h12ADuNHcfOYq1YE2BhR7FmrB07rMQjK+7R4Iobni12MJ4cqDN6zXy5s8pKyp3qnXqcPqr68kWz85UPI3eGdI5MnJmVz+LAL4aIxZMIHMexnJ2c3QBQfn9Ur7dXMYPfFYTZ/oVb8hsA3kcHBgZ+/sKFHgXgR3f4Sjj0hbNhw0+LGgBnDgkUsgIVhysPBPjmoMOnTx8YA3NgA/NxBm7AC/iBQBAKokA8SAbTYPRZcJ3LwCwwDywGJaAMrATrQCXYAraDGrAH7AdNoBUcB7+A8+AiuApuw9XTDZ6DPvAafEAQhITQEAaij5gglog94oywER8kEAlHYpFkJA3JRCSIApmHLEHKkNVIJbINqUV+RA4hx5GzSCdyE7mP9CB/Iu9RDFVHdVAj1Aodj7JRDhqGxqNT0Ux0JlqIFqPL0Qq0Gt2NNqLH0fPoVbQLfY72YwBTw5iYKeaAsTEuFoWlYBmYDFuAlWLlWDXWgLXA+3wZ68J6sXc4EWfgLNwBruAQPAEX4DPxBfgyvBKvwRvxk/hl/D7eh38m0AiGBHuCJ4FHmEzIJMwilBDKCTsJBwmn4LPUTXhNJBKZRGuiO3wWk4nZxLnEZcRNxL3EY8RO4kNiP4lE0ifZk7xJUSQ+KZ9UQtpA2k06SrpE6ia9JauRTcjO5CByCllCLiKXk+vIR8iXyE/IHyiaFEuKJyWKIqTMoayg7KC0UC5QuikfqFpUa6o3NZ6aTV1MraA2UE9R71Bfqampmal5qMWoidUWqVWo7VM7o3Zf7Z26trqdOlc9VV2hvlx9l/ox9Zvqr2g0mhXNj5ZCy6ctp9XSTtDu0d5qMDQcNXgaQo2FGlUajRqXNF7QKXRLOoc+jV5IL6cfoF+g92pSNK00uZp8zQWaVZqHNK9r9msxtCZoRWnlaS3TqtM6q/VUm6RtpR2oLdQu1t6ufUL7IQNjmDO4DAFjCWMH4xSjW4eoY63D08nWKdPZo9Oh06erreuim6g7W7dK97BuFxNjWjF5zFzmCuZ+5jXm+zFGYzhjRGOWjmkYc2nMG72xen56Ir1Svb16V/Xe67P0A/Vz9FfpN+nfNcAN7AxiDGYZbDY4ZdA7Vmes11jB2NKx+8feMkQN7QxjDecabjdsN+w3MjYKNpIabTA6YdRrzDT2M842Xmt8xLjHhGHiYyI2WWty1OQZS5fFYeWyKlgnWX2mhqYhpgrTbaYdph/MrM0SzIrM9prdNaeas80zzNeat5n3WZhYRFjMs6i3uGVJsWRbZlmutzxt+cbK2irJ6lurJqun1nrWPOtC63rrOzY0G1+bmTbVNldsibZs2xzbTbYX7VA7V7ssuyq7C/aovZu92H6Tfec4wjiPcZJx1eOuO6g7cBwKHOod7jsyHcMdixybHF+MtxifMn7V+NPjPzu5OuU67XC6PUF7QuiEogktE/50tnMWOFc5X5lImxg0ceHE5okvXexdRC6bXW64MlwjXL91bXP95ObuJnNrcOtxt3BPc9/ofp2tw45mL2Of8SB4+Hss9Gj1eOfp5pnvud/zDy8HrxyvOq+nk6wniSbtmPTQ28yb773Nu8uH5ZPms9Wny9fUl+9b7fvAz9xP6LfT7wnHlpPN2c154e/kL/M/6P+G68mdzz0WgAUEB5QGdARqByYEVgbeCzILygyqD+oLdg2eG3wshBASFrIq5DrPiCfg1fL6Qt1D54eeDFMPiwurDHsQbhcuC2+JQCNCI9ZE3Im0jJRENkWBKF7Umqi70dbRM6N/jiHGRMdUxTyOnRA7L/Z0HCNuelxd3Ot4//gV8bcTbBIUCW2J9MTUxNrEN0kBSauTuiaPnzx/8vlkg2RxcnMKKSUxZWdK/5TAKeumdKe6ppakXptqPXX21LPTDKblTjs8nT6dP/1AGiEtKa0u7SM/il/N70/npW9M7xNwBesFz4V+wrXCHpG3aLXoSYZ3xuqMp5nemWsye7J8s8qzesVccaX4ZXZI9pbsNzlRObtyBnKTcvfmkfPS8g5JtCU5kpMzjGfMntEptZeWSLtmes5cN7NPFibbKUfkU+XN+TrwR79dYaP4RnG/wKegquDtrMRZB2ZrzZbMbp9jN2fpnCeFQYU/zMXnCua2zTOdt3je/fmc+dsWIAvSF7QtNF9YvLB7UfCimsXUxTmLfy1yKlpd9NeSpCUtxUbFi4offhP8TX2JRoms5Pq3Xt9u+Q7/Tvxdx9KJSzcs/VwqLD1X5lRWXvZxmWDZue8nfF/x/cDyjOUdK9xWbF5JXClZeW2V76qa1VqrC1c/XBOxpnEta23p2r/WTV93ttylfMt66nrF+q6K8IrmDRYbVm74WJlVebXKv2rvRsONSze+2STcdGmz3+aGLUZbyra83yreemNb8LbGaqvq8u3E7QXbH+9I3HH6B/YPtTsNdpbt/LRLsqurJrbmZK17bW2dYd2KerReUd+zO3X3xT0Be5obHBq27WXuLdsH9in2Pfsx7cdr+8P2tx1gH2j4yfKnjQcZB0sbkcY5jX1NWU1dzcnNnYdCD7W1eLUc/Nnx512tpq1Vh3UPrzhCPVJ8ZOBo4dH+Y9Jjvcczjz9sm952+8TkE1dOxpzsOBV26swvQb+cOM05ffSM95nWs55nD51jn2s673a+sd21/eCvrr8e7HDraLzgfqH5osfFls5JnUcu+V46fjng8i9XeFfOX4282nkt4dqN66nXu24Ibzy9mXvz5a2CWx9uL7pDuFN6V/Nu+T3De9W/2f62t8ut6/D9gPvtD+Ie3H4oePj8kfzRx+7ix7TH5U9MntQ+dX7a2hPUc/HZlGfdz6XPP/SW/K71+8YXNi9++sPvj/a+yX3dL2UvB/5c9kr/1a6/XP5q64/uv/c67/WHN6Vv9d/WvGO/O/0+6f2TD7M+kj5WfLL91PI57POdgbyBASlfxh/8FcCAcmuTAcCfuwCgJQPAgPtG6hTV/nDQENWedhCB/4RVe8hBg38uDfCfPqYX/t1cB2DfDgCsoD49FYBoGgDxHgCdOHGkDe/lBvedSiPCvcHWuE/peeng35hqT/pV3KPPQKnqAkaf/wX0WoL9lLGIvAAAAGBQTFRF/////v7+/Pz8+vr6+Pj49vb29fX18vPz8PP68PL28PL08PHy8PHw8PDw8PDv7+3p8ePF6d/L6M6c87tP6rha87NA87M/87M987I8yKNhbGxtPj5AHBweGxsdGRkbFBQWpWxDkQAAAj5JREFUeNrtl9uWoyAQRVu5lJcBBDMTRJT//8spTTJtEjWgD/0y5yWurHW2dUEovr7+a1fZQ4fMhFBOKcEfyhkheRIlQxPNiTam6zpjNGQE8I9oO+NAtHOu770fB+97fNaEAydRfs5radAbQhiHSSM+hb53qubscxSUMe28D9OblxrD4J1WjO7XIuNUd30YXtw3DePodL6bB+G5QbvfVOg7BXQ7fIDOB7+nMPRI2EiDcuX86Pc1hF4DWyVQqvtx8B+FBMbX8kd/8DFCAqcr9Vcuzj8T3ivJwMXE/yBIeOkm43qI9k8Ezp8KSUD7BD/2yuT0qQDEpQRwa8UihJwZXP1JCm7Rywxo55KlFwAhpEiVlOIfgYtDkvCoQi0O6t6I/ChA0lMZIOC+mLg8ShDktooOA+QMIIdreAfQ4xncqngCIOYqngHAWYD4cUD94zWYzygqTi6kHE4Cvs5+CycA9Q1AD28o7L6nnt2RDu+J9eN8xEZWZbJwR/s+F2rdJEvV36cjLU2bKqNgcbiCam2iTLGcEDAE+ydF1lSwHBAyEJcUgm1V9Tz1kkqlEDAA9jrkVU1r4/0FfxsVOZYhjnC1RsD7qJlBaa4xBGyAhLWxfyJEZIHvV9X6vJ1D2Xys5HV6P9m8LUy9sLv2tikh37lsVRLTsJvZ/8bwYffOQqBWGwhr20tT7Vw3HkHURWMwEfsSu21NU1U84u5HaFWoxsxf1/U6e6fYm6YoI+99UymKX0prc7lMH+7FNFrLomRrt9e/dKLGjC47t78AAAAASUVORK5CYII=
-// @version      7.11.0
+// @version      7.11.1
 // @description  LINUX DO 增强：侧边栏只留自定义版块并可拖动排序；顶栏发帖/通知/等级积分面板（收藏在面板侧栏）（自有数据层）
 // @match        https://linux.do/*
 // @match        https://idcflare.com/*
@@ -91,8 +91,25 @@ document.documentElement.append(Object.assign(el('style'), {
         {display:none!important}
       /* 面板直接用原生 user-menu revamped 结构，站点 CSS 渲染侧栏/列表， 这里只补原生没有的部分： */
       #ldplus-panel[hidden]{display:none!important}
-      #ldplus-panel .quick-access-panel{overflow-y:auto}
+      /* 面板定宽锁定（真机点收藏变宽）：收藏长标题把面板撑宽，
+         宽度照原生 user-menu 394px 定死，内容区 min-width:0 收缩，
+         长标题省略，不随页签内容变宽 */
+      #ldplus-panel{width:min(394px,calc(100vw - 22px))!important;
+        min-width:min(394px,calc(100vw - 22px))!important;
+        max-width:min(394px,calc(100vw - 22px))!important;
+        box-sizing:border-box!important}
+      #ldplus-panel .panel-body,#ldplus-panel .panel-body-contents{
+        width:100%!important;min-width:0!important;box-sizing:border-box}
+      #ldplus-panel .menu-tabs-container{flex:none!important}
+      #ldplus-panel .quick-access-panel{overflow-y:auto;
+        flex:1 1 auto!important;min-width:0!important}
       #ldplus-panel .quick-access-panel ul{max-height:none;overflow:visible}
+      #ldplus-panel .quick-access-panel li.bookmark a{min-width:0}
+      #ldplus-panel .quick-access-panel li.bookmark a > div{
+        min-width:0;flex:1 1 auto}
+      #ldplus-panel .quick-access-panel .item-description{
+        display:block;white-space:nowrap;overflow:hidden;
+        text-overflow:ellipsis}
       /* 聊天窗原生化：不移 Ember 组件 DOM，JS 挂原生结构类 */
       /* 与顶栏其他下拉同规格悬浮卡：页眉下小间隙、右缘留白、四角圆角，
          fixed 浮层不挤压主内容（打开整页重排是抽搐主因） */
@@ -104,7 +121,9 @@ document.documentElement.append(Object.assign(el('style'), {
       .chat-drawer-outlet-container{position:fixed!important;
         top:calc(2.75rem - 6px)!important;
         bottom:auto!important;left:auto!important;right:17px!important;
-        width:auto!important;z-index:1100!important;pointer-events:none}
+        width:auto!important;height:auto!important;min-height:0!important;
+        max-height:min(490px,calc(100dvh - var(--header-offset,4rem) - 2em))!important;
+        z-index:1100!important;pointer-events:none}
       html.has-chat :is(#main-outlet-wrapper,#main-outlet,body)
         {margin-right:0!important}
       /* 宽高是组件内联 style，只能 !important 封顶，尺寸照原生通知下拉；
@@ -114,9 +133,10 @@ document.documentElement.append(Object.assign(el('style'), {
         min-width:min(394px,calc(100vw - 22px))!important;
         max-width:min(394px,calc(100vw - 22px))!important;
         box-sizing:border-box!important;
-        /* 高随内容：只封上限不设固定高，频道少时卡矮；
-           内部错位兜底见 container/routes 同步 auto */
-        height:auto!important;
+        /* 高随内容：只封上限不设固定高，频道少时卡矮。
+           真机仍高空白：抽屉自带 min-height/存量尺寸撑高，
+           min-height 必须一并归零，整条高度链见下 */
+        height:auto!important;min-height:0!important;
         max-height:min(490px,calc(100dvh - var(--header-offset,4rem) - 2em))!important;
         flex:none!important;pointer-events:auto}
       .chat-drawer.is-collapsed{height:auto!important}
@@ -125,7 +145,8 @@ document.documentElement.append(Object.assign(el('style'), {
          阴影（该变量只定义在 .menu-panel 作用域，此处同值定义）、
          float-down 250ms ease 入场（站点已有同名 keyframes），
          reduced-motion 时归零，与原生 d-animation 一致 */
-      .chat-drawer .chat-drawer-container{width:auto;height:auto;
+      .chat-drawer .chat-drawer-container{width:auto;height:auto!important;
+        min-height:0!important;
         max-height:min(490px,calc(100dvh - var(--header-offset,4rem) - 2em));overflow:hidden;box-sizing:border-box;
         --shadow-dropdown:0 4px 6px -1px #0000001a,0 2px 4px -2px #0000001a;
         padding:0;background:var(--secondary);
@@ -135,12 +156,31 @@ document.documentElement.append(Object.assign(el('style'), {
         animation:float-down 250ms ease forwards}
       @media (prefers-reduced-motion){
         .chat-drawer .chat-drawer-container{animation-duration:0s}}
-      /* 底栏改右侧页签列：grid 定方向，列号写死（内容 1 列、页签 2 列） */
+      /* 底栏改右侧页签列：grid 定方向，列号写死（内容 1 列、页签 2 列）。
+         内容行改 auto 不用 1fr：1fr 行在 max-height 约束下会吃满
+         上限，频道少也撑到 490 空白（真机高空白根因之一）；
+         整条链 height/min-height 全 auto/0，只封上限 */
       .chat-drawer .c-drawer-routes:has(> .c-footer){display:grid!important;
         direction:ltr;
-        grid-template:"nav nav" auto "content rail" minmax(0,1fr) / minmax(0,1fr) auto;height:auto;max-height:inherit}
+        grid-template:"nav nav" auto "content rail" auto / minmax(0,1fr) auto;
+        height:auto!important;min-height:0!important;
+        max-height:min(490px,calc(100dvh - var(--header-offset,4rem) - 2em))!important}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > .c-navbar-container{grid-area:nav;grid-column:1/-1}
-      .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{grid-area:content;grid-column:1;min-width:0}
+      .chat-drawer .c-drawer-routes:has(> .c-footer) > .chat-drawer-content{
+        grid-area:content;grid-column:1;min-width:0;
+        height:auto!important;min-height:0!important;flex:none!important;
+        display:flex;flex-direction:column;
+        /* 上限扣导航行约52px，防 container overflow 切掉输入框 */
+        max-height:calc(min(490px,calc(100dvh - var(--header-offset,4rem) - 2em)) - 52px);
+        overflow:hidden}
+      /* 内容内层不撑高：列表/滚动区 flex 收缩到内容高，
+         超上限时内部滚动，输入框不被挤出卡外 */
+      .chat-drawer .chat-drawer-content > *{min-height:0!important}
+      .chat-drawer .chat-drawer-content
+        :is(.chat-channel-list,.c-channel-list,.chat-messages-scroller,
+            .c-messages-scroller,.chat-thread-list){
+        flex:0 1 auto!important;min-height:0!important;
+        height:auto!important;overflow-y:auto}
       .chat-drawer .c-drawer-routes:has(> .c-footer) > :not(.c-footer):not(.c-navbar-container){grid-column:1;min-width:0}
       /* c-footer 原生横排分布，改纵排靠上 */
       /* 页签列不锁宽、由内容撑宽，但尺寸全用 px 不用 em：抽屉基准
@@ -161,8 +201,14 @@ document.documentElement.append(Object.assign(el('style'), {
          = 栏宽45；单项高40+gap2 = pitch42。不锁栏宽、由单项自然撑，
          并压 --font-up-2/列字号防原生变量把图标撑回 */
       html body .chat-drawer-outlet-container .chat-drawer .c-footer{
-        grid-area:rail;grid-column:2;order:2;flex-direction:column;
-        align-items:center;flex:none;
+        grid-area:rail;grid-column:2;order:2;
+        /* 定高紧凑（真机图标纵向拉开）：原生分布方式把图标摊满
+           整列高，display/方向/对齐全定死，列高只包三图标
+           9+3*48+2*7+8=175，不随卡高拉伸 */
+        display:flex!important;flex-direction:column!important;
+        align-self:start!important;height:175px!important;
+        min-height:175px!important;max-height:175px!important;
+        align-items:center;align-content:flex-start!important;flex:none;
         justify-content:flex-start!important;gap:7px!important;
         padding:9px 4px 8px!important;position:relative!important;
         width:56px!important;min-width:56px!important;max-width:56px!important;box-sizing:border-box!important;
@@ -349,10 +395,23 @@ document.documentElement.append(Object.assign(el('style'), {
       .ldplus-footer-popup > * .d-icon{width:20px;height:20px;flex:none;
         color:var(--primary-medium)}
       /* 原生控件不搬节点（搬了 Ember 绑定失效）：原地隐藏，
-         自建行代理点击，绑定与下拉逻辑全保留 */
+         自建行代理点击，绑定与下拉逻辑全保留。
+         真机代理点不开：隐藏态 1px+opacity:0+overflow:hidden
+         把打开的原生下拉一并藏住/裁掉。触发时加 --active：
+         控件定位到行位置、恢复真实几何与 opacity，只藏
+         控件本体（header），下拉体正常显示在行附近 */
       .ldplus-footer-source{position:absolute!important;width:1px!important;
         height:1px!important;opacity:0!important;overflow:hidden!important;
         pointer-events:none!important}
+      .ldplus-footer-source--active{position:fixed!important;
+        opacity:1!important;overflow:visible!important;
+        pointer-events:auto!important;z-index:1200!important}
+      .ldplus-footer-source--active .select-kit-header,
+      .ldplus-footer-source--active > button,
+      .ldplus-footer-source--active > a{visibility:hidden!important}
+      .ldplus-footer-source--active
+        :is(.select-kit-body,.menu-panel,.dropdown-menu){
+        visibility:visible!important;opacity:1!important}
       .ldplus-footer-popup > *:hover{background:var(--d-hover)}
       .ldplus-footer-popup > *{justify-content:flex-start!important;
         overflow:visible!important}
@@ -493,18 +552,62 @@ const setupSidebar = () => {
         node.getAttribute?.('aria-label'), node.textContent].join(' ');
       const [kind, , iconName, label] =
         kinds.find(([, re]) => re.test(hint)) ?? kinds[0];
-      if ($(`[data-ldplus-row="${kind}"]`, popup)) continue;
+      // Ember 重渲染换新节点时更新行指向的源节点，
+      // 否则行还点着已脱离文档的旧节点（点不开根因之一）
+      const exist = $(`[data-ldplus-row="${kind}"]`, popup);
+      if (exist) { exist._ldplusSource = node; continue; }
       const cur = node.textContent.trim().replace(/\s+/g, ' ');
       const row = el('button', 'ldplus-footer-row',
         icon(iconName) + `<span class="ldplus-footer-label">${esc(
           kind === 'theme' && cur && cur.length < 30 ? cur : label)}</span>`);
       row.type = 'button';
       row.dataset.ldplusRow = kind;
-      row.addEventListener('click', () => {
+      row._ldplusSource = node;
+      row.addEventListener('click', (e) => {
+        // 阻断冒泡：行点击冒到 document 会被原生下拉的
+        // outside-click 立刻关掉刚打开的下拉
+        e.preventDefault();
+        e.stopPropagation();
+        const src = row._ldplusSource;
+        if (!src?.isConnected) return;
+        const r = row.getBoundingClientRect();
         footerOpen = false;
         popup.classList.remove('--open');
         toggle.setAttribute('aria-expanded', 'false');
-        ($('button,select,a,[role="button"]', node) ?? node).click();
+        // 原生控件定位到行位置恢复真实几何，下拉才有处显示；
+        // 派发完整指针事件序列（select-kit/Ember 分别听
+        // mousedown/click，单 .click() 触发不全）
+        src.classList.add('ldplus-footer-source--active');
+        Object.assign(src.style, {
+          left: `${r.left}px`, top: `${r.top}px`,
+          width: `${r.width}px`, height: `${r.height}px`,
+        });
+        const target = $('.select-kit-header,button,select,a,[role="button"]',
+          src) ?? src;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        for (const type of ['pointerdown', 'mousedown',
+                            'pointerup', 'mouseup', 'click']) {
+          const Ev = type.startsWith('pointer') ? PointerEvent : MouseEvent;
+          target.dispatchEvent(new Ev(type, {
+            bubbles: true, cancelable: true, view: window,
+            clientX: cx, clientY: cy, button: 0,
+          }));
+        }
+        // 下拉关了（或没开下拉，如快捷键弹窗）再恢复隐藏；
+        // 轮询展开态，10 秒兜底，不常驻观察者
+        const restore = () => {
+          src.classList.remove('ldplus-footer-source--active');
+          src.removeAttribute('style');
+        };
+        const t0 = Date.now();
+        const tick = () => {
+          const open = $('.select-kit-body,.menu-panel,.dropdown-menu', src) ||
+            src.querySelector?.('[aria-expanded="true"]');
+          if ((!open && Date.now() - t0 > 600) ||
+              Date.now() - t0 > 10000 || !src.isConnected) restore();
+          else setTimeout(tick, 300);
+        };
+        setTimeout(tick, 300);
       });
       popup.append(row);
     }
